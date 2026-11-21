@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mable · Client dashboard prototype · Concept 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inclusive+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+  :root{
+    --purple:#4b187a; --purple-2:#6f2bad; --purple-tint:#f4eefa;
+    --text:#414042; --muted:#747275; --faint:#99979c;
+    --green:#00874e; --orange:#c44200; --orange-line:#f56b0c; --orange-tint:#fff5f0;
+    --line:#e0dfda; --bg:#f7f7f7; --white:#fff;
+    --shadow:0 1px 3px rgba(48,49,51,.1),0 0 1px rgba(48,49,51,.05);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Inclusive Sans",system-ui,sans-serif;color:var(--text);background:var(--bg);font-size:16px;line-height:1.5}
+  button{font:inherit;cursor:pointer}
+  a{color:var(--purple);text-decoration:none;cursor:pointer}
+  a:hover{text-decoration:underline}
+
+  /* ---------- top bar ---------- */
+  .topbar{height:80px;display:flex;align-items:center;gap:24px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--white);position:sticky;top:0;z-index:20}
+  .topbar .spacer{flex:1}
+  .topbar .toplink{color:var(--text);font-size:14px}
+  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:8px;font-weight:700;font-size:16px;padding:8px 16px;border:2px solid var(--purple);white-space:nowrap;transition:background .15s,color .15s}
+  .btn-primary{background:var(--purple);color:#fff}
+  .btn-primary:hover{background:#3a1260}
+  .btn-secondary{background:#fff;color:var(--purple)}
+  .btn-secondary:hover{background:var(--purple-tint)}
+  .btn-sm{padding:6px 14px;font-size:15px}
+  .btn-md{padding:6px 14px;font-size:16px;line-height:24px} /* 40px tall, 16px side padding incl. 2px border — Figma "Secondary / Small" */
+  .link-btn{background:none;border:0;color:var(--purple);font-weight:700;padding:2px 4px;border-radius:6px;display:inline-flex;align-items:center;gap:8px}
+  .link-btn:hover{background:var(--purple-tint)}
+  .link-plain{background:none;border:0;color:var(--purple);padding:0}
+  .link-plain:hover{text-decoration:underline}
+
+  /* ---------- layout ---------- */
+  .layout{display:flex;max-width:1440px}
+  nav.side{width:264px;flex:none;padding:24px 0;position:sticky;top:80px;align-self:flex-start;height:calc(100vh - 80px);overflow:auto}
+  .me{display:flex;gap:12px;align-items:center;padding:0 24px 16px}
+  .me .av{width:32px;height:32px;border-radius:50%;background:var(--orange-line);color:#fff;display:grid;place-items:center;font-size:14px}
+  .me small{display:block;font-size:13px;color:var(--text)}
+  .navlist{list-style:none;margin:0;padding:8px 0;border-bottom:1px solid var(--line)}
+  .navlist li a{display:flex;gap:16px;align-items:center;padding:8px 24px;color:var(--text);font-size:15px}
+  .navlist li a i{width:18px;text-align:center;color:var(--text)}
+  .navlist li a:hover{background:#efedf2;text-decoration:none}
+  .navlist li a.active{color:var(--purple-2)}
+  .navlist li a.active i{color:var(--purple-2)}
+  .navfoot a{display:flex;gap:10px;align-items:center;padding:12px 28px;font-size:15px}
+  main{flex:1;padding:24px 40px 60px 16px;min-width:0}
+  h1{font-size:32px;margin:0 0 16px}
+  h2{font-size:22px;margin:0}
+  .section{margin-bottom:40px}
+  .section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:8px}
+
+  /* ---------- sessions ---------- */
+  .sessions{padding:16px}
+  .subhead{display:flex;align-items:center;gap:8px;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 4px;font-weight:700;font-size:18px}
+  .subhead .grow{flex:1}
+  /* Cancellation alert — Option A: expands to show cancellations as session rows (Figma "Option A · Cancellations as rows in the alert") */
+  .alert{background:var(--orange-tint);border:1px solid var(--orange-line)}
+  .alert-row{display:flex;align-items:center;gap:12px;padding:12px 16px}
+  .alert-row .grow{flex:1}
+  .alert i.fa-triangle-exclamation{color:var(--orange)}
+  .alert strong{color:var(--orange)}
+  .alert-list[hidden]{display:none}
+  .alert-list .row{background:transparent;border-bottom:0;border-top:1px solid #f9d9c6}
+  .row{display:flex;align-items:center;gap:16px;padding:14px 16px;border-bottom:1px solid var(--line);min-height:56px;transition:background .6s}
+  .row:last-child{border-bottom:0}
+  .row .when{font-weight:700;min-width:92px}
+  .row .time{font-weight:700;min-width:110px}
+  .row .grow{flex:1}
+  .row.cancelled .when,.row.cancelled .time{color:var(--faint)}
+  .row.cancelled .time{text-decoration:line-through}
+  .row.flash{background:#ffe9dc}
+  .chip{display:inline-flex;align-items:center;gap:6px;border-radius:14px;padding:2px 10px;font-size:15px;white-space:nowrap}
+  .chip-warn{background:var(--orange);color:#fff}
+  .chip-info{background:var(--purple-tint);color:var(--purple)}
+  .chip-ok{background:#e3f4ea;color:var(--green)}
+  .chip-public{background:#e3f4ea;color:var(--green);font-size:12px;font-weight:700;padding:0 8px}
+  /* Step trackers share one start line across Completed sessions and Open jobs.
+     Completed rows sit 16px deeper (card padding + row padding), so the jobs column is 16px wider. */
+  :root{--info-col:240px}
+  .completed .row{align-items:center}
+  .completed .c-info{flex:none;width:var(--info-col);margin-right:24px} /* 16px row gap + 24px = 40px to the tracker */
+  .amount{color:var(--green);font-weight:700;margin-right:8px}
+  /* Step tracker — matches Figma "Step_OPT2" (node 1290:67127) */
+  .steps{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700;line-height:21px;color:var(--muted);flex-wrap:wrap}
+  .step{display:inline-flex;align-items:center;gap:4px}
+  .step svg{width:20px;height:20px;flex:none}
+  .step.done{color:var(--text)}
+  .hint{color:var(--green);font-size:13px;margin-top:6px}
+  .extra[hidden]{display:none}
+
+  /* ---------- agreements / jobs ---------- */
+  .list .row{padding:14px 16px}
+  .avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex:none}
+  .job{display:grid;grid-template-columns:calc(var(--info-col) + 16px) 1fr auto;column-gap:40px;align-items:center;padding:14px 16px;margin-bottom:8px}
+  .job h4{margin:0;font-size:15px}
+  .job small{color:var(--text);font-size:13px}
+  .job .hint{margin-top:8px}
+
+  /* ---------- suggestion cards ---------- */
+  .suggest{border:1px solid var(--purple-2);border-radius:8px;background:#fff;display:grid;grid-template-columns:repeat(3,1fr)}
+  .suggest > div{padding:20px 24px;display:flex;flex-direction:column;gap:12px}
+  .suggest > div + div{border-left:1px solid var(--line)}
+  .suggest h4{margin:0;font-size:17px;display:flex;gap:8px;align-items:center}
+  .suggest p{margin:0;font-size:15px;flex:1}
+  .suggest .acts{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .suggest .acts a{display:inline-flex;gap:8px;align-items:center}
+  .more{display:flex;gap:16px}
+  .more .card{width:312px;padding:16px;display:flex;flex-direction:column;gap:8px}
+  .more h3{margin:0;font-size:22px}
+  .more b{font-size:15px}
+  .more p{margin:0 0 16px;font-size:15px}
+  hr.div{border:0;border-top:1px solid var(--line);margin:0 0 24px}
+  .notice{font-size:11px;color:var(--text);line-height:1.8;max-width:920px;margin:48px 0 0 20px}
+
+  /* ---------- modal + toast ---------- */
+  .scrim{position:fixed;inset:0;background:rgba(30,20,40,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .scrim.open{display:flex}
+  .modal{background:#fff;border-radius:12px;max-width:520px;width:100%;padding:24px;box-shadow:0 12px 40px rgba(0,0,0,.2);max-height:calc(100vh - 32px);overflow:auto}
+  .modal fieldset{border:0;padding:0;margin:0 0 16px}
+  .modal legend{font-weight:700;font-size:16px;padding:0;margin-bottom:8px}
+  .opt b{display:block}
+  .opt[hidden]{display:none}
+  .show-more{background:none;border:0;color:var(--purple);font-size:15px;padding:4px 2px;display:inline-flex;gap:6px;align-items:center}
+  .show-more:hover{text-decoration:underline}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .modal h3{margin:0 0 4px;font-size:22px}
+  .modal .sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+  .opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+  .opt:has(input:checked){border-color:var(--purple);background:var(--purple-tint)}
+  .opt input{margin-top:5px;accent-color:var(--purple)}
+  .opt small{display:block;color:var(--muted);font-size:14px}
+  .modal .foot{display:flex;justify-content:flex-end;gap:12px;margin-top:20px}
+  .kv{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;font-size:15px;margin:0 0 8px}
+  .kv dt{color:var(--muted)}
+  .kv dd{margin:0}
+  .copy{display:flex;gap:8px}
+  .copy input{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;color:var(--text)}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#2b2430;color:#fff;padding:12px 20px;border-radius:8px;opacity:0;transition:.25s;z-index:60;display:flex;gap:10px;align-items:center;font-size:15px;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast i{color:#7ee2b0}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  :focus-visible{outline:3px solid var(--purple-2);outline-offset:2px}
+
+  /* ---------- scenario switcher (desktop only) ---------- */
+  .scenario{position:fixed;left:12px;bottom:12px;z-index:30;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+  .scenario b{font-size:10px;color:#000;line-height:1.2}
+  .scenario button{background:#000;color:#fff;border:1px solid #000;font-weight:700;font-size:10px;padding:2px 6px;border-radius:0;text-align:left}
+  .scenario button[aria-pressed="false"]{background:#fff;color:#000}
+  .scenario button:hover{opacity:.85}
+  @media (max-width:1024px){ .scenario{display:none} }
+
+  /* ---------- responsive helpers (desktop defaults) ---------- */
+  .r-meta,.r-who,.r-acts{display:contents}
+  .r-who{gap:16px}
+  .menu-btn,.menu-close,.drawer-extra,.nav-scrim{display:none}
+  .menu-btn,.menu-close{background:none;border:0;color:var(--text);font-size:22px;width:44px;height:44px;border-radius:8px}
+  .menu-btn:hover,.menu-close:hover{background:var(--purple-tint)}
+
+  /* ================= TABLET  (≤ 1024px) — Figma node 1304:19400 ================= */
+  @media (max-width:1024px){
+    .desk-only{display:none}
+    .menu-btn{display:grid;place-items:center}
+    .topbar{padding:0 16px 0 24px}
+    nav.side{position:fixed;top:0;left:0;bottom:0;height:100vh;width:288px;background:#fff;z-index:45;transform:translateX(-100%);transition:transform .25s ease;box-shadow:4px 0 24px rgba(0,0,0,.12);padding-top:8px}
+    body.nav-open nav.side{transform:none}
+    .nav-scrim{position:fixed;inset:0;background:rgba(30,20,40,.45);z-index:44}
+    body.nav-open .nav-scrim{display:block}
+    .menu-close{display:grid;place-items:center;margin:0 8px 8px auto}
+    .drawer-extra{display:flex;flex-direction:column;gap:4px;padding:16px 24px;border-top:1px solid var(--line)}
+    .drawer-extra a{display:flex;gap:12px;align-items:center;padding:8px 0;color:var(--text);font-size:15px}
+    .drawer-extra .btn{align-self:flex-start;margin-top:8px}
+    main{padding:16px 24px 48px}
+    .notice{margin-left:0}
+  }
+
+  /* ================= MOBILE  (≤ 600px) — Figma node 1304:19187 ================= */
+  @media (max-width:600px){
+    .topbar{height:64px;padding:0 8px 0 16px}
+    .topbar svg{width:92px;height:32px}
+    main{padding:16px 16px 40px}
+    h1{font-size:28px;line-height:1.25}
+    .section{margin-bottom:32px}
+    .sessions{padding:12px}
+
+    /* section sub-headers: link drops under the title */
+    .subhead{flex-wrap:wrap;row-gap:0}
+    .subhead .grow{flex-basis:100%;height:0}
+    .subhead .link-btn{padding-left:0}
+
+    /* alert: title, message and link stack */
+    .alert-row{display:block}
+    .alert-row i.fa-triangle-exclamation{margin-right:8px}
+    .alert-row strong::after{content:"\A";white-space:pre}
+    .alert-row .link-btn{display:flex;margin-top:8px;padding-left:0}
+
+    /* session rows: date+time / worker+chip / actions */
+    .row{flex-wrap:wrap;gap:8px 12px;padding:12px}
+    .row > span.grow{display:none}
+    .r-meta,.r-who,.r-acts{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;flex-basis:100%}
+    .row .when,.row .time{min-width:0}
+    .r-acts .btn{flex:1;justify-content:center}
+
+    /* completed: everything stacks, steps run vertically */
+    .completed .row{flex-direction:column;align-items:flex-start;gap:12px}
+    .completed .c-info{width:auto;margin-right:0}
+    .steps{flex-direction:column;align-items:flex-start;gap:8px}
+
+    /* agreements: avatar + text, actions underneath */
+    .list .row{padding:12px}
+    .a-text{flex:1 1 calc(100% - 54px) !important;display:block !important}
+    .list .r-acts{padding-left:0} /* actions start on the avatar's left edge */
+
+    /* open jobs: one column, full-width button */
+    .job{grid-template-columns:1fr;row-gap:12px;padding:12px}
+    .job .btn{width:100%;justify-content:center}
+
+    /* suggestion cards stack with dividers */
+    .suggest{grid-template-columns:1fr}
+    .suggest > div{padding:20px 16px}
+    .suggest > div + div{border-left:0;border-top:1px solid var(--line)}
+    .suggest .acts{justify-content:flex-start;flex-wrap:wrap;gap:8px 24px}
+
+    .more{flex-direction:column}
+    .more .card{width:100%}
+    .notice{font-size:10px}
+
+    .toast{width:calc(100% - 32px);bottom:16px}
+    .modal{padding:20px 16px}
+    .modal .foot{flex-wrap:wrap}
+    .modal .foot .btn{flex:1;justify-content:center}
+  }
+
+  /* ================= CONCEPT 2 ================= */
+  .attention{padding:16px;display:flex;flex-direction:column;gap:8px}
+  .att-head{display:flex;justify-content:space-between;align-items:center}
+  .att-head h2{font-size:18px}
+  .att-head .link-btn{white-space:nowrap;flex:none}
+  .att-list .row{gap:12px;padding:12px 16px}
+  .att-list .row:last-child{border-bottom:1px solid var(--line)}
+  .att-icon{width:20px;flex:none;text-align:center;align-self:flex-start;margin-top:3px}
+  .att-icon .fa-triangle-exclamation{color:#db3f46}
+  .att-icon .fa-file-lines{color:var(--purple)}
+  .att-icon .fa-clock{color:var(--text)}
+  .att-text{flex:1;min-width:0}
+  .att-text .t{font-size:16px}
+  .att-text .s{font-size:14px}
+  .att-list .row.hl{background:var(--orange-tint);border:1px solid var(--orange)}
+  .att-list .row.urgent.flash{background:#ffe0c8}
+  .att-link{font-size:16px;padding:8px 4px;margin-right:12px}
+  .att-more{background:none;border:0;padding:4px 0;color:var(--purple);font-size:14px;text-align:left}
+  .att-more:hover{text-decoration:underline}
+  .att-list .extra[hidden]{display:none}
+
+  .ses-head{display:flex;align-items:center;gap:20px;margin-bottom:8px}
+  .ses-wrap{display:flex;gap:12px;align-items:stretch}
+  .ses-cards{display:grid;grid-template-columns:repeat(3,minmax(0,201px)) minmax(0,211px);gap:12px}
+  .scard.more .d{white-space:nowrap}
+  .scard{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:241px}
+  .scard .d{display:flex;align-items:center;gap:8px;font-weight:700;color:#000}
+  .dot{width:8px;height:8px;border-radius:50%;background:#10a164;flex:none}
+  .dot.red{background:#db3f46}
+  .scard .tm{font-size:18px;font-weight:700;color:#000}
+  .scard.cancelled .tm{text-decoration:line-through}
+  .scard .who{color:#000}
+  .scard .chip-peach{background:#ffe0b8;color:var(--text);border-radius:14px;padding:2px 12px;align-self:flex-start;white-space:nowrap}
+  .scard .links{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+  .scard a.u{text-decoration:underline}
+  .scard.more{} /* no orange highlight — same card style as the other sessions */
+  .scard.more .names{display:flex;flex-direction:column;gap:10px;color:#000}
+  .scard.more .btn{margin-top:auto;align-self:flex-start;padding:6px 14px;font-size:16px;line-height:24px}
+  .cal-link{flex:1;display:flex;align-items:center;justify-content:center}
+
+  .jobs3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .jcard{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .jcard h4{margin:0;font-size:16px}
+  .jcard p{margin:4px 0 0}
+  .jcard .rep{margin-top:auto}
+  .jcard .btn{justify-content:center;padding:6px 14px;font-size:16px;line-height:24px}
+  .jobs3 .extra[hidden]{display:none}
+
+  @media (max-width:1024px){
+    .ses-wrap{flex-direction:column}
+    .ses-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .cal-link{justify-content:flex-start}
+  }
+  @media (max-width:600px){
+    .attention{padding:12px}
+    .att-list .row{flex-wrap:wrap;padding:12px}
+    .att-text{flex:1 1 calc(100% - 32px)}
+    .att-list .row .btn{margin-left:32px;flex:1;justify-content:center}
+    .att-list .row .att-link{margin-left:28px;padding-left:4px;margin-right:0}
+    .alert-row .link-btn{display:flex}
+    .ses-head{flex-wrap:wrap;gap:4px 16px}
+    .ses-cards{grid-template-columns:minmax(0,1fr)}
+    .scard{min-height:0}
+    .jobs3{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <svg width="115" height="40" viewBox="0 0 115 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="mable">
+    <path d="M88.8367 35.9998C87.2439 35.9998 85.1794 35.3978 83.9256 33.7404C83.53 34.3877 82.9759 34.9222 82.3161 35.293C81.6562 35.6638 80.9128 35.8586 80.1568 35.8586C79.4007 35.8586 78.6573 35.6638 77.9975 35.293C77.3377 34.9222 76.7835 34.3877 76.3879 33.7404C75.1542 35.3945 73.0797 35.9964 71.4701 35.9964C69.664 36.0153 67.9236 35.3165 66.6279 34.0524C65.3053 32.7456 64.5752 30.9078 64.5752 28.8744C64.5752 26.841 65.3053 24.9964 66.6279 23.7015C67.9294 22.4491 69.668 21.7596 71.4701 21.7811C73.256 21.7811 74.8991 22.4673 75.8659 23.5734C76.0186 23.1306 76.3048 22.7466 76.6846 22.4747C77.0645 22.2027 77.5193 22.0564 77.9857 22.0559H78.8384V28.8559L78.8484 29.1543V31.4069C78.8489 31.7551 78.9868 32.0889 79.2319 32.3352C79.477 32.5814 79.8093 32.7199 80.1559 32.7204H80.2231C80.5638 32.6966 80.8824 32.5424 81.1132 32.2895C81.344 32.0367 81.4694 31.7044 81.4634 31.3614V28.8559V14.9609H84.5903V23.4284C85.5621 22.3864 87.0945 21.7845 88.8602 21.7845C92.838 21.7845 95.7266 24.7688 95.7266 28.8778C95.7266 30.9112 94.9982 32.7558 93.6756 34.0557C92.3804 35.3186 90.6416 36.0172 88.8367 35.9998ZM88.642 24.8717C86.6933 24.8717 84.6138 26.2661 84.6138 28.8525C84.6138 31.6446 86.6984 32.9176 88.642 32.9176C90.8692 32.9176 92.5493 31.1692 92.5493 28.8525C92.5493 26.5055 90.9431 24.87 88.642 24.87V24.8717ZM71.69 24.8717C69.409 24.8717 67.7541 26.5459 67.7541 28.8525C67.7541 31.159 69.446 32.9176 71.69 32.9176C73.6252 32.9176 75.7081 31.6446 75.7081 28.8525C75.7115 26.2644 73.642 24.87 71.6934 24.87L71.69 24.8717Z" fill="#F56B0C"/>
+    <path d="M108.242 36.0005C104.214 36.0005 101.292 32.9942 101.292 28.8515C101.292 26.781 101.994 24.9988 103.321 23.7022C104.583 22.4663 106.332 21.7852 108.242 21.7852C112.22 21.7852 114.998 24.6903 114.998 28.8515C114.998 29.1651 114.998 29.5934 114.969 29.8884L114.943 30.1565H104.479C104.877 31.964 106.354 33.1122 108.328 33.1122C109.823 33.1122 111.154 32.399 111.801 31.2491L111.93 31.0198L112.173 31.121C112.539 31.2744 112.957 31.4312 113.363 31.5829C113.699 31.706 114.035 31.8342 114.34 31.9589L114.637 32.0786L114.496 32.3653C113.392 34.6398 111.054 36.0005 108.242 36.0005ZM111.843 27.5701C111.458 25.771 110.105 24.67 108.242 24.67C106.315 24.67 104.87 25.7963 104.478 27.5701H111.843Z" fill="#F56B0C"/>
+    <path d="M96.8398 35.7352V14.9746H97.1369C97.8872 14.9755 98.6064 15.2753 99.1369 15.8082C99.6674 16.3411 99.9658 17.0637 99.9667 17.8173V35.7352H96.8398Z" fill="#F56B0C"/>
+    <path d="M60.3621 35.7212V27.7443C60.3621 26.0869 59.1 24.8392 57.4249 24.8392C55.7498 24.8392 54.4877 26.0869 54.4877 27.7443V35.7212H51.3725V27.7443C51.3725 26.0869 50.1104 24.8392 48.437 24.8392C46.7636 24.8392 45.4998 26.0869 45.4998 27.7443V35.7212H42.3896V28.0225C42.3896 24.5239 45.0449 21.7841 48.4319 21.7841C49.3034 21.7694 50.1677 21.9434 50.9662 22.2942C51.7647 22.6451 52.4786 23.1646 53.0593 23.8175C53.6017 23.1871 54.2712 22.6798 55.0236 22.3293C55.7759 21.9787 56.5939 21.7928 57.4232 21.7841C58.9908 21.7638 60.5073 22.3437 61.6646 23.4061C62.2481 23.9642 62.7099 24.638 63.0208 25.3848C63.3317 26.1316 63.4848 26.935 63.4706 27.7443V35.7212H60.3621Z" fill="#F56B0C"/>
+    <path d="M26.6213 15.0561C27.7362 14.427 28.6163 13.4497 29.1279 12.2725C29.6396 11.0952 29.755 9.78248 29.4565 8.53343C29.158 7.28439 28.4619 6.1673 27.474 5.35175C26.4861 4.5362 25.2603 4.06673 23.9826 4.01463C22.705 3.96252 21.4453 4.33061 20.3948 5.06303C19.3443 5.79544 18.5604 6.85217 18.1621 8.0728C17.7638 9.29342 17.7729 10.6113 18.1879 11.8263C18.6028 13.0413 19.4012 14.0871 20.4616 14.8049C19.1226 15.1685 17.8702 15.7993 16.7791 16.6596C15.6847 15.7986 14.4289 15.1678 13.0866 14.8049C14.1467 14.0868 14.9446 13.041 15.3592 11.826C15.7739 10.6111 15.7827 9.29342 15.3842 8.07301C14.9858 6.85261 14.2019 5.79611 13.1515 5.06385C12.1011 4.3316 10.8416 3.96358 9.56415 4.01565C8.28667 4.06773 7.06098 4.53705 6.07311 5.35239C5.08524 6.16772 4.38913 7.28456 4.09044 8.53338C3.79174 9.7822 3.90677 11.0948 4.41806 12.272C4.92935 13.4492 5.80899 14.4267 6.92346 15.0561C4.89757 15.8147 3.14981 17.1752 1.91294 18.9566C0.676073 20.738 0.00880343 22.8557 0 25.0275V33.4073C-7.78095e-08 33.7212 0.0615724 34.032 0.181199 34.322C0.300825 34.612 0.476161 34.8755 0.697185 35.0973C0.91821 35.3192 1.18059 35.4952 1.46934 35.6151C1.75808 35.7351 2.06753 35.7967 2.37999 35.7965C2.59535 35.8018 2.81057 35.7814 3.02115 35.7358V24.9938C3.02115 20.9894 6.14132 17.6105 10.1276 17.4807C11.7598 17.424 13.3641 17.9178 14.6845 18.8835C13.4581 20.6323 12.8008 22.7197 12.803 24.8589V31.9202C12.803 34.1526 14.6207 36.0359 16.8412 35.9988C17.8819 35.9798 18.8736 35.5515 19.6033 34.8059C20.333 34.0603 20.7424 33.0569 20.7435 32.0113V24.8589C20.7457 22.7197 20.0884 20.6323 18.862 18.8835C20.1824 17.9178 21.7866 17.424 23.4189 17.4807C27.4052 17.6088 30.5321 20.9894 30.5321 24.9938V35.7358C30.7426 35.7814 30.9579 35.8018 31.1732 35.7965C31.4857 35.7967 31.7951 35.7351 32.0839 35.6151C32.3726 35.4952 32.635 35.3192 32.856 35.0973C33.077 34.8755 33.2524 34.612 33.372 34.322C33.4916 34.032 33.5532 33.7212 33.5532 33.4073V25.0275C33.5433 22.8548 32.8746 20.7366 31.6362 18.9552C30.3978 17.1738 28.6485 15.8137 26.6213 15.0561ZM9.8053 7.20237C10.3364 7.20237 10.8556 7.36059 11.2973 7.65702C11.7389 7.95345 12.0831 8.37478 12.2863 8.86772C12.4896 9.36066 12.5428 9.90308 12.4392 10.4264C12.3355 10.9497 12.0798 11.4304 11.7042 11.8077C11.3286 12.1849 10.8501 12.4419 10.3292 12.546C9.80828 12.6501 9.26832 12.5966 8.77762 12.3925C8.28692 12.1883 7.8675 11.8425 7.57242 11.3989C7.27734 10.9552 7.11984 10.4337 7.11984 9.90009C7.12249 9.18543 7.40627 8.5008 7.90932 7.99546C8.41237 7.49012 9.09389 7.20504 9.8053 7.20237ZM17.7224 32.0113C17.7121 32.2572 17.6076 32.4896 17.4307 32.66C17.2538 32.8304 17.0183 32.9255 16.7732 32.9255C16.5282 32.9255 16.2926 32.8304 16.1158 32.66C15.9389 32.4896 15.8344 32.2572 15.8241 32.0113V24.8589C15.8215 23.5888 16.1471 22.3397 16.769 21.2339C17.3914 22.3397 17.7181 23.5886 17.7174 24.8589L17.7224 32.0113ZM23.7429 7.20237C24.2736 7.20404 24.792 7.36367 25.2325 7.66111C25.6731 7.95855 26.0159 8.38046 26.2179 8.87355C26.4199 9.36664 26.4719 9.90879 26.3673 10.4315C26.2627 10.9543 26.0063 11.4342 25.6304 11.8106C25.2545 12.1871 24.776 12.4432 24.2553 12.5466C23.7346 12.65 23.1951 12.5961 22.7049 12.3916C22.2146 12.1872 21.7957 11.8414 21.501 11.398C21.2063 10.9545 21.049 10.4333 21.049 9.90009C21.0517 9.18398 21.3366 8.49808 21.8415 7.99249C22.3463 7.48691 23.03 7.20281 23.7429 7.20237Z" fill="#F56B0C"/>
+  </svg>
+  <span class="spacer"></span>
+  <a class="toplink desk-only" data-stub="Calling 1300 73 65 73">Call 1300 73 65 73</a>
+  <a class="toplink desk-only" data-stub="Help centre">Help centre</a>
+  <button class="btn btn-secondary btn-sm desk-only" data-stub="Logged out (prototype)">Logout</button>
+  <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="sideNav"><i class="fa-solid fa-bars"></i></button>
+</header>
+<div class="nav-scrim" id="navScrim"></div>
+
+<div class="layout">
+  <nav class="side" id="sideNav" aria-label="Main">
+    <button class="menu-close" id="menuClose" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
+    <div class="me"><span class="av"><i class="fa-solid fa-user"></i></span><div>Catherine Smith<small>Client</small></div></div>
+    <ul class="navlist"><li><a data-nav><i class="fa-solid fa-circle-user"></i>Account</a></li></ul>
+    <ul class="navlist">
+      <li><a data-nav class="active"><i class="fa-solid fa-house"></i>Dashboard</a></li>
+      <li><a data-nav><i class="fa-solid fa-calendar-days"></i>Manage sessions</a></li>
+      <li><a data-nav><i class="fa-solid fa-magnifying-glass"></i>Search workers</a></li>
+      <li><a data-nav><i class="fa-solid fa-clipboard"></i>Manage workers</a></li>
+      <li><a data-nav><i class="fa-solid fa-list-ul"></i>Jobs</a></li>
+      <li><a data-nav><i class="fa-solid fa-clock"></i>Support hours</a></li>
+      <li><a data-nav><i class="fa-solid fa-envelope"></i>Inbox</a></li>
+      <li><a data-nav><i class="fa-solid fa-user-group"></i>My support workers</a></li>
+      <li><a data-nav><i class="fa-solid fa-user-plus"></i>Invite workers</a></li>
+      <li><a data-nav><i class="fa-solid fa-bookmark"></i>Shortlist</a></li>
+      <li><a data-nav><i class="fa-solid fa-dollar-sign"></i>Billing</a></li>
+      <li><a data-nav><i class="fa-solid fa-file-lines"></i>Notes</a></li>
+    </ul>
+    <div class="navfoot">
+      <a data-stub="Help">Help <i class="fa-solid fa-chevron-right"></i></a>
+      <a data-stub="About us">About us <i class="fa-solid fa-chevron-right"></i></a>
+    </div>
+    <div class="drawer-extra">
+      <a data-stub="Calling 1300 73 65 73"><i class="fa-solid fa-phone"></i>Call 1300 73 65 73</a>
+      <a data-stub="Help centre"><i class="fa-solid fa-circle-question"></i>Help centre</a>
+      <button class="btn btn-secondary btn-sm" data-stub="Logged out (prototype)">Logout</button>
+    </div>
+  </nav>
+
+  <main>
+    <h1>Good morning, Catherine!</h1>
+
+    <!-- ================= THINGS THAT REQUIRE YOUR ATTENTION ================= -->
+    <section class="section card attention" id="attention">
+      <div class="att-head"><h2>Things that require your attention</h2>
+        <button class="link-btn" id="toggleAttention" aria-expanded="false">Show all (9)</button></div>
+      <div class="att-list" id="attList"></div>
+      <button class="att-more" id="attMore">+ 4 more</button>
+    </section>
+
+    <!-- ================= UPCOMING SESSIONS ================= -->
+    <section class="section" id="sessions">
+      <div class="ses-head"><h2>Upcoming sessions</h2>
+        <button class="link-btn" data-modal="book"><i class="fa-solid fa-circle-plus"></i>Book a session</button></div>
+      <div class="ses-wrap">
+        <div class="ses-cards" id="sesCards"></div>
+        <div class="cal-link"><button class="link-btn" data-stub="This takes users to the existing session calendar">Show calendar <i class="fa-solid fa-chevron-right"></i></button></div>
+      </div>
+    </section>
+
+    <!-- ================= OPEN JOBS ================= -->
+    <section class="section" id="jobs">
+      <div class="section-head"><h2>Open jobs</h2>
+        <button class="link-btn" id="toggleJobs" aria-expanded="false">Show all (5) <i class="fa-solid fa-chevron-right"></i></button></div>
+      <div class="jobs3" id="jobList"></div>
+      <div class="suggest" style="margin-top:8px">
+        <div>
+          <h4><i class="fa-solid fa-hand-holding-heart"></i>Like being supported by Lisa?</h4>
+          <p>Lisa M. provides other services too. Get more support from a worker you already know and trust.</p>
+          <div class="acts"><a data-modal="book"><i class="fa-solid fa-calendar-days"></i>Book a session</a><a data-stub="Opening Lisa M.'s profile">View profile</a></div>
+        </div>
+        <div>
+          <h4><i class="fa-solid fa-user-group"></i>Share with your shortlist</h4>
+          <p>Share your open job with your selected workers from your shortlist.</p>
+          <div class="acts"><a data-modal="shortlist"><i class="fa-solid fa-paper-plane"></i>Share job</a></div>
+        </div>
+        <div>
+          <h4><i class="fa-solid fa-arrow-right-arrow-left"></i>Turn your search into a job post</h4>
+          <p>Your last search: <b>Daily living, social &amp; community activities · Sydney NSW</b><br>Quickly turn your search into a job and let the workers come to you.</p>
+          <div class="acts"><a data-stub="This takes users to the job posting flow with the previous search criteria prefilled so users can skip several job posting steps"><i class="fa-solid fa-arrow-right-arrow-left"></i>Turn my search into job</a></div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="div">
+    <section class="section">
+      <div class="section-head"><h2>More from Mable</h2></div>
+      <div class="more">
+        <div class="card"><h3>Mable Direct</h3><b>Subheader copy</b><p>test goes here</p><a data-stub="Mable Direct">Action link</a></div>
+        <div class="card"><h3>Download Mable app</h3><b>Subheader copy</b><p>test goes here</p><a data-stub="Mable app">Action link</a></div>
+      </div>
+    </section>
+
+    <p class="notice">Important Notice: While we verify certain key information (police checks, key qualifications, references) during the on-boarding of each Support Worker, Support Worker's represent other information about themselves to customers via their profiles that we do not independently verify. In exercising your choice of Support Worker(s) and booking them directly, we recommend that you check their credentials and original documents when you first meet them and provide ongoing supervision. We recommend that Support Workers take a file of their key documents with them to their first meeting.</p>
+  </main>
+</div>
+
+<!-- ================= MODAL + TOAST ================= -->
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal" id="modal"></div>
+</div>
+<div class="toast" id="toast"><i class="fa-solid fa-circle-check"></i><span></span></div>
+
+<script>
+/* ---------- data (Concept 2) ---------- */
+const cancellations = [
+  {id:'x1', who:'Steve Watts',  when:'Tue 24 Nov', time:'3 pm - 8 pm'},
+  {id:'x2', who:'Bonny Thomas', when:'Wed 25 Nov', time:'10 am - 12 pm'},
+  {id:'x3', who:'Allen Bridge', when:'Sat 28 Nov', time:'11 am - 1 pm'},
+];
+// Figma node 1370:32508 — only the soonest cancellation is highlighted; agreement/hours actions are tertiary links
+const attention = [
+  {type:'cancel',    icon:'fa-triangle-exclamation', title:'Steve cancelled Tue 24 Nov, 3–8pm', sub:"Weekly personal care · we'll check who's free, you choose", btn:'Find replacement', style:'primary', urgent:true, highlight:true},
+  {type:'cancel',    icon:'fa-triangle-exclamation', title:'Bonny cancelled Mon 1 Dec, 3–8pm',  sub:"Weekly personal care · we'll check who's free, you choose", btn:'Find replacement', style:'secondary', urgent:true},
+  {type:'cancel',    icon:'fa-triangle-exclamation', title:'Allen cancelled Tue 2 Dec, 3–8pm',  sub:"Weekly personal care · we'll check who's free, you choose", btn:'Find replacement', style:'secondary', urgent:true},
+  {type:'agreement', icon:'fa-file-lines', title:'<b>Lisa</b> sent you a <b>new agreement</b>', sub:'Weekend personal care · waiting for your reply', btn:'Review agreement', style:'link'},
+  {type:'agreement', icon:'fa-file-lines', title:'<b>Bob</b> sent you an <b>amended agreement</b>', sub:'Weekend personal care · waiting for your reply', btn:'Review agreement', style:'link'},
+  {type:'hours',     icon:'fa-clock', title:'<b>Bonny Thomas</b> ask for <b>support hour review</b>', sub:'$200 · Fri 25 Nov · 10 am - 12 pm', btn:'Review hours', style:'link', extra:true},
+  // the "+ 4 more" (from Bonny's hours review)
+  {type:'hours',     icon:'fa-clock', title:'<b>Allen Bridge</b> ask for <b>support hour review</b>', sub:'$150 · Sat 26 Nov · 11 am - 1 pm', btn:'Review hours', style:'link', extra:true},
+  {type:'hours',     icon:'fa-clock', title:'<b>Agnes Gong</b> ask for <b>support hour review</b>', sub:'$120 · Mon 23 Nov · 9 am - 12 pm', btn:'Review hours', style:'link', extra:true},
+  {type:'apps',      icon:'fa-briefcase', title:'<b>9 applications</b> for your job', sub:'Preparing meals & clean house', btn:'9 applications', style:'link', extra:true},
+];
+const sessionCards = [
+  {id:'c1', when:'Today',       time:'3 pm - 8 pm',   who:'Bonny Thomas'},
+  {id:'c2', when:'Thur 24 Nov', time:'3 pm - 8 pm',   who:'Steve Watts', cancelled:true},
+  {id:'c3', when:'Fri 27 Nov',  time:'10 am - 12 pm', who:'Bonny Thomas'},
+];
+const jobs = [
+  {id:'j1', title:'Preparing meals & clean house', desc:'Congratulations! You have new applications!', cta:'9 applications'},
+  {id:'j2', title:'Help shopping in Burwood', desc:'Share your job with support workers we recommend to find support faster.', cta:'Share job'},
+  {id:'j3', title:'Job title goes here', desc:'Share your job with support workers we recommend to find support faster.', cta:'Share job'},
+  {id:'j4', title:'Weekly gardening', desc:'Share your job with support workers we recommend to find support faster.', cta:'Share job', extra:true},
+  {id:'j5', title:'Personal care mornings', desc:'Share your job with support workers we recommend to find support faster.', cta:'Share job', extra:true},
+];
+const shortlist = [
+  {id:'w1', name:'Lisa M.',     services:'Domestic assistance · Meal preparation'},
+  {id:'w2', name:'Agnes Gong',  services:'Social & community activities · Transport'},
+  {id:'w3', name:'Sherry Lee',  services:'Personal care · Nursing'},
+  {id:'w4', name:'Bob B.',      services:'Gardening · Home maintenance'},
+];
+const state = { showAllAttention:false, showAllJobs:false };
+
+/* ---------- toast messages (same as Concept 1) ---------- */
+const MSG = {
+  replace:   'This takes users to the existing find replacement flow',
+  hours:     'This takes users to the existing support hour details page',
+  agreement: 'This takes users to the existing agreement details page',
+  session:   'This takes users to the session details page',
+  book:      'This takes users to the session booking details page',
+  apps:      'Open the existing application page with the job title prefilled in the filters',
+  share:     'This takes users to the recommended workers in the job details page',
+};
+const MSG_FOR_TYPE = {cancel:MSG.replace, agreement:MSG.agreement, hours:MSG.hours, apps:MSG.apps};
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const firstName = n => n.split(' ')[0];
+function toast(msg){ const t=$('#toast'); t.querySelector('span').textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),7600); }
+const ICON_DONE = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 18C7.125 18 4.5 16.5 3.0625 14C1.625 11.5312 1.625 8.5 3.0625 6C4.5 3.53125 7.125 2 10 2C12.8438 2 15.4688 3.53125 16.9062 6C18.3438 8.5 18.3438 11.5312 16.9062 14C15.4688 16.5 12.8438 18 10 18ZM13.5312 8.53125H13.5C13.8125 8.25 13.8125 7.78125 13.5 7.46875C13.2188 7.1875 12.75 7.1875 12.4688 7.46875L9 10.9688L7.53125 9.5C7.21875 9.1875 6.75 9.1875 6.46875 9.5C6.15625 9.78125 6.15625 10.25 6.46875 10.5312L8.46875 12.5312C8.75 12.8438 9.21875 12.8438 9.53125 12.5312L13.5312 8.53125Z" fill="#00874E"/></svg>';
+const ICON_TODO = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="#99979C" stroke-width="2" stroke-dasharray="3 3"/></svg>';
+
+/* ---------- render ---------- */
+function renderAttention(){
+  $('#attList').innerHTML = attention.map(a=>`<div class="row ${a.urgent?'urgent':''} ${a.highlight?'hl':''} ${a.extra?'extra':''}"${a.extra&&!state.showAllAttention?' hidden':''}>
+      <span class="att-icon"><i class="fa-solid ${a.icon}"></i></span>
+      <span class="att-text"><div class="t">${a.urgent?'<b>'+a.title+'</b>':a.title}</div><div class="s">${a.sub}</div></span>
+      <button class="${a.style==='link'?'link-btn att-link':'btn btn-'+a.style+' btn-md'}" data-type="${a.type}">${a.btn}</button>
+    </div>`).join('');
+  $('#attMore').hidden = state.showAllAttention;
+  $('#toggleAttention').textContent = state.showAllAttention ? 'Show less' : 'Show all (9)';
+  $('#toggleAttention').setAttribute('aria-expanded', state.showAllAttention);
+}
+function renderSessions(){
+  const others = cancellations.filter(c=>c.who!=='Steve Watts');
+  $('#sesCards').innerHTML = sessionCards.map(s=>`<div class="scard ${s.cancelled?'cancelled':''}">
+      <div class="d"><span class="dot ${s.cancelled?'red':''}"></span>${s.when}</div>
+      <div><div class="tm">${s.time}</div><div class="who" style="margin-top:12px">${s.who}</div></div>
+      ${s.cancelled?`<span class="chip-peach">Cancelled by ${firstName(s.who)}</span>`:''}
+      <div class="links">${s.cancelled?'<a class="u" data-msg="replace">Find replacement</a>':''}<a class="u" data-msg="session">View session</a></div>
+    </div>`).join('') + `<div class="scard more">
+      <div class="d"><span class="dot red"></span>+${others.length} cancellations by</div>
+      <div class="names">${others.map(o=>`<span>${o.who}</span>`).join('')}</div>
+      <button class="btn btn-primary" id="viewCancellations">View cancellations</button>
+    </div>`;
+  $('#viewCancellations').onclick=()=>{
+    $('#attention').scrollIntoView({behavior:'smooth',block:'start'});
+    document.querySelectorAll('#attList .row.urgent').forEach(r=>{ r.classList.add('flash'); setTimeout(()=>r.classList.remove('flash'),1600); });
+  };
+}
+function renderJobs(){
+  $('#jobList').innerHTML = jobs.map(j=>`<div class="jcard ${j.extra?'extra':''}"${j.extra&&!state.showAllJobs?' hidden':''}>
+      <div><h4>${j.title}</h4><p>${j.desc}</p></div>
+      <div class="rep">0 replies</div>
+      <button class="btn btn-secondary" data-msg="${j.cta==='Share job'?'share':'apps'}">${j.cta}</button>
+    </div>`).join('');
+  const t=$('#toggleJobs'); t.innerHTML=(state.showAllJobs?'Show less':'Show all (5)')+' <i class="fa-solid fa-chevron-'+(state.showAllJobs?'up':'right')+'"></i>'; t.setAttribute('aria-expanded',state.showAllJobs);
+}
+function renderAll(){ renderAttention(); renderSessions(); renderJobs(); }
+
+/* ---------- modal ---------- */
+let lastFocus=null;
+function openModal(html){ lastFocus=document.activeElement; $('#modal').innerHTML=html; $('#scrim').classList.add('open'); const f=$('#modal').querySelector('input,button'); f&&f.focus(); }
+function closeModal(){ $('#scrim').classList.remove('open'); lastFocus&&lastFocus.focus&&lastFocus.focus(); }
+$('#scrim').addEventListener('click',e=>{ if(e.target.id==='scrim'||e.target.closest('[data-close]')) closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeModal(); setNav(false); } });
+function setNav(open){ document.body.classList.toggle('nav-open',open); $('#menuBtn').setAttribute('aria-expanded',open); if(open) $('#menuClose').focus(); }
+$('#menuBtn').onclick=()=>setNav(true);
+$('#menuClose').onclick=()=>{ setNav(false); $('#menuBtn').focus(); };
+$('#navScrim').onclick=()=>setNav(false);
+
+function shortlistModal(){
+  const MAX=2;
+  const jobOpt=(j,i)=>`<label class="opt"${i>=MAX?' data-more hidden':''}><input type="radio" name="job" value="${j.id}"${i===0?' checked':''}><span><b>${j.title}</b><small>${j.desc}</small></span></label>`;
+  const rest=jobs.length-MAX;
+  openModal(`<h3 id="modalTitle">Share a job with your shortlist</h3>
+    <p class="sub">Choose a job, then the workers you'd like to invite to apply.</p>
+    <fieldset><legend>Open job</legend>
+      ${jobs.map((j,i)=>jobOpt({...j},i)).join('')}
+      ${rest>0?`<button type="button" class="show-more" id="moreJobs" aria-expanded="false">Show ${rest} more <i class="fa-solid fa-chevron-down"></i></button>`:''}
+    </fieldset>
+    <fieldset><legend>Shortlisted workers</legend>
+      ${shortlist.map(w=>`<label class="opt"><input type="checkbox" name="worker" value="${w.id}"><span><b>${w.name}</b><small>${w.services}</small></span></label>`).join('')}
+    </fieldset>
+    <div class="foot"><button class="btn btn-secondary" data-close>Cancel</button><button class="btn btn-primary" id="doShare" disabled>Share job</button></div>`);
+  const m=$('#modal'), more=$('#moreJobs'), btn=$('#doShare');
+  if(more) more.onclick=()=>{ const open=more.getAttribute('aria-expanded')!=='true';
+    m.querySelectorAll('[data-more]').forEach(el=>el.hidden=!open);
+    more.setAttribute('aria-expanded',open);
+    more.innerHTML = open?'Show less <i class="fa-solid fa-chevron-up"></i>':`Show ${rest} more <i class="fa-solid fa-chevron-down"></i>`; };
+  const picked=()=>[...m.querySelectorAll('input[name=worker]:checked')];
+  m.querySelectorAll('input[name=worker]').forEach(cb=>cb.onchange=()=>{ const n=picked().length; btn.disabled=n===0; btn.textContent = n? `Share with ${n} worker${n===1?'':'s'}` : 'Share job'; });
+  btn.onclick=()=>{ const job=jobs.find(j=>j.id===m.querySelector('input[name=job]:checked').value); const n=picked().length; closeModal(); toast(`“${job.title}” shared with ${n} worker${n===1?'':'s'}`); };
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-msg],[data-type],[data-modal],[data-stub],[data-nav]');
+  if(!el) return;
+  e.preventDefault();
+  const d=el.dataset;
+  if(d.msg) return toast(MSG[d.msg]);
+  if(d.type) return toast(MSG_FOR_TYPE[d.type]);
+  if(d.modal==='shortlist') return shortlistModal();
+  if(d.modal==='book') return toast(MSG.book);
+  if('nav' in d){ setNav(false); document.querySelectorAll('[data-nav]').forEach(a=>a.classList.remove('active')); el.classList.add('active'); if(el.textContent.trim()!=='Dashboard') toast(`“${el.textContent.trim()}” isn't part of this prototype`); return; }
+  if(d.stub) return toast(d.stub);
+});
+$('#toggleAttention').onclick=()=>{ state.showAllAttention=!state.showAllAttention; renderAttention(); };
+$('#attMore').onclick=()=>{ state.showAllAttention=true; renderAttention(); };
+$('#toggleJobs').onclick=()=>{ state.showAllJobs=!state.showAllJobs; renderJobs(); };
+
+renderAll();
+</script>
+</body>
+</html>
