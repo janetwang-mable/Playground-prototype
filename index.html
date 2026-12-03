@@ -3,17 +3,37 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mable · Client dashboard prototype · Concept 2</title>
+<title>Mable · Client dashboard prototype · Concept 5 · Important updates</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inclusive+Sans:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<!-- Figma: desktop "2nd release" 1605:42341 · tablet 2194:17887 · mobile 2197:19706 -->
+<script>
+/* Breakpoints follow the width left for the dashboard, not the window, so the
+   variant panel can sit beside the page without squashing the desktop layout.
+   On windows narrower than PUSH_MIN the panel overlays the page instead. */
+const PANEL_W = 300, PUSH_MIN = 900;
+function fitBreakpoints(){
+  const h = document.documentElement, vw = window.innerWidth;
+  const open = localStorage.getItem('cs-panel') !== 'closed';
+  const push = open && vw >= PUSH_MIN;
+  const w = vw - (push ? PANEL_W : 0);
+  h.classList.toggle('panel-open', open);
+  h.classList.toggle('panel-push', push);
+  h.classList.toggle('bp-t', w <= 1024);
+  h.classList.toggle('bp-n', w <= 860);
+  h.classList.toggle('bp-m', w <= 600);
+}
+fitBreakpoints();
+window.addEventListener('resize', fitBreakpoints);
+</script>
 <style>
   :root{
-    --purple:#4b187a; --purple-2:#6f2bad; --purple-tint:#f4eefa;
+    --purple:#4b187a; --purple-2:#6f2bad; --purple-tint:#f4eefa; --purple-line:#a37ad1;
     --text:#414042; --muted:#747275; --faint:#99979c;
-    --green:#00874e; --orange:#c44200; --orange-line:#f56b0c; --orange-tint:#fff5f0;
+    --orange:#c44200; --orange-line:#f56b0c; --peach:#ffe5d9;
+    --plum:#3d2a3e; --plum-line:#8a4f8d;
     --line:#e0dfda; --bg:#f7f7f7; --white:#fff;
-    --shadow:0 1px 3px rgba(48,49,51,.1),0 0 1px rgba(48,49,51,.05);
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -21,289 +41,225 @@
   button{font:inherit;cursor:pointer}
   a{color:var(--purple);text-decoration:none;cursor:pointer}
   a:hover{text-decoration:underline}
+  h1{font-size:32px;margin:0 0 16px;line-height:1.3}
+  h2{font-size:22px;margin:0;line-height:1.3}
+  h3{margin:0}
+  :focus-visible{outline:3px solid var(--purple-2);outline-offset:2px}
+
+  /* ---------- buttons ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;font-weight:700;font-size:16px;line-height:24px;padding:6px 14px;border:2px solid var(--purple);white-space:nowrap;transition:background .15s}
+  .btn-primary{background:var(--purple);color:#fff}
+  .btn-primary:hover{background:#3a1260}
+  .btn-secondary{background:#fff;color:var(--purple)}
+  .btn-secondary:hover{background:var(--purple-tint)}
+  .btn-sm{padding:4px 12px;font-size:15px}
+  .link-btn{background:none;border:0;color:var(--purple);font-weight:700;padding:8px;border-radius:6px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .link-btn:hover{background:var(--purple-tint)}
+  .link-u{background:none;border:0;padding:0;color:var(--purple);text-decoration:underline;white-space:nowrap}
+  .show-all{background:none;border:0;padding:4px 0;color:var(--purple);display:inline-flex;align-items:center;gap:12px;white-space:nowrap}
+  .show-all:hover{text-decoration:underline}
 
   /* ---------- top bar ---------- */
   .topbar{height:80px;display:flex;align-items:center;gap:24px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--white);position:sticky;top:0;z-index:20}
   .topbar .spacer{flex:1}
   .topbar .toplink{color:var(--text);font-size:14px}
-  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:8px;font-weight:700;font-size:16px;padding:8px 16px;border:2px solid var(--purple);white-space:nowrap;transition:background .15s,color .15s}
-  .btn-primary{background:var(--purple);color:#fff}
-  .btn-primary:hover{background:#3a1260}
-  .btn-secondary{background:#fff;color:var(--purple)}
-  .btn-secondary:hover{background:var(--purple-tint)}
-  .btn-sm{padding:6px 14px;font-size:15px}
-  .btn-md{padding:6px 14px;font-size:16px;line-height:24px} /* 40px tall, 16px side padding incl. 2px border — Figma "Secondary / Small" */
-  .link-btn{background:none;border:0;color:var(--purple);font-weight:700;padding:2px 4px;border-radius:6px;display:inline-flex;align-items:center;gap:8px}
-  .link-btn:hover{background:var(--purple-tint)}
-  .link-plain{background:none;border:0;color:var(--purple);padding:0}
-  .link-plain:hover{text-decoration:underline}
 
-  /* ---------- layout ---------- */
+  /* ---------- layout + nav ---------- */
   .layout{display:flex;max-width:1440px}
   nav.side{width:264px;flex:none;padding:24px 0;position:sticky;top:80px;align-self:flex-start;height:calc(100vh - 80px);overflow:auto}
   .me{display:flex;gap:12px;align-items:center;padding:0 24px 16px}
   .me .av{width:32px;height:32px;border-radius:50%;background:var(--orange-line);color:#fff;display:grid;place-items:center;font-size:14px}
-  .me small{display:block;font-size:13px;color:var(--text)}
+  .me small{display:block;font-size:13px}
   .navlist{list-style:none;margin:0;padding:8px 0;border-bottom:1px solid var(--line)}
   .navlist li a{display:flex;gap:16px;align-items:center;padding:8px 24px;color:var(--text);font-size:15px}
-  .navlist li a i{width:18px;text-align:center;color:var(--text)}
+  .navlist li a i{width:18px;text-align:center}
   .navlist li a:hover{background:#efedf2;text-decoration:none}
-  .navlist li a.active{color:var(--purple-2)}
-  .navlist li a.active i{color:var(--purple-2)}
+  .navlist li a.active,.navlist li a.active i{color:var(--purple-2)}
   .navfoot a{display:flex;gap:10px;align-items:center;padding:12px 28px;font-size:15px}
-  main{flex:1;padding:24px 40px 60px 16px;min-width:0}
-  h1{font-size:32px;margin:0 0 16px}
-  h2{font-size:22px;margin:0}
+  main{flex:1;padding:24px 24px 60px 16px;min-width:0}
   .section{margin-bottom:40px}
-  .section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .sec-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:8px}
   .card{background:#fff;border:1px solid var(--line);border-radius:8px}
-
-  /* ---------- sessions ---------- */
-  .sessions{padding:16px}
-  .subhead{display:flex;align-items:center;gap:8px;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 4px;font-weight:700;font-size:18px}
-  .subhead .grow{flex:1}
-  /* Cancellation alert — Option A: expands to show cancellations as session rows (Figma "Option A · Cancellations as rows in the alert") */
-  .alert{background:var(--orange-tint);border:1px solid var(--orange-line)}
-  .alert-row{display:flex;align-items:center;gap:12px;padding:12px 16px}
-  .alert-row .grow{flex:1}
-  .alert i.fa-triangle-exclamation{color:var(--orange)}
-  .alert strong{color:var(--orange)}
-  .alert-list[hidden]{display:none}
-  .alert-list .row{background:transparent;border-bottom:0;border-top:1px solid #f9d9c6}
-  .row{display:flex;align-items:center;gap:16px;padding:14px 16px;border-bottom:1px solid var(--line);min-height:56px;transition:background .6s}
-  .row:last-child{border-bottom:0}
-  .row .when{font-weight:700;min-width:92px}
-  .row .time{font-weight:700;min-width:110px}
-  .row .grow{flex:1}
-  .row.cancelled .when,.row.cancelled .time{color:var(--faint)}
-  .row.cancelled .time{text-decoration:line-through}
-  .row.flash{background:#ffe9dc}
-  .chip{display:inline-flex;align-items:center;gap:6px;border-radius:14px;padding:2px 10px;font-size:15px;white-space:nowrap}
-  .chip-warn{background:var(--orange);color:#fff}
-  .chip-info{background:var(--purple-tint);color:var(--purple)}
-  .chip-ok{background:#e3f4ea;color:var(--green)}
-  .chip-public{background:#e3f4ea;color:var(--green);font-size:12px;font-weight:700;padding:0 8px}
-  /* Step trackers share one start line across Completed sessions and Open jobs.
-     Completed rows sit 16px deeper (card padding + row padding), so the jobs column is 16px wider. */
-  :root{--info-col:240px}
-  .completed .row{align-items:center}
-  .completed .c-info{flex:none;width:var(--info-col);margin-right:24px} /* 16px row gap + 24px = 40px to the tracker */
-  .amount{color:var(--green);font-weight:700;margin-right:8px}
-  /* Step tracker — matches Figma "Step_OPT2" (node 1290:67127) */
-  .steps{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700;line-height:21px;color:var(--muted);flex-wrap:wrap}
-  .step{display:inline-flex;align-items:center;gap:4px}
-  .step svg{width:20px;height:20px;flex:none}
-  .step.done{color:var(--text)}
-  .hint{color:var(--green);font-size:13px;margin-top:6px}
-  .extra[hidden]{display:none}
-
-  /* ---------- agreements / jobs ---------- */
-  .list .row{padding:14px 16px}
-  .avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex:none}
-  .job{display:grid;grid-template-columns:calc(var(--info-col) + 16px) 1fr auto;column-gap:40px;align-items:center;padding:14px 16px;margin-bottom:8px}
-  .job h4{margin:0;font-size:15px}
-  .job small{color:var(--text);font-size:13px}
-  .job .hint{margin-top:8px}
-
-  /* ---------- suggestion cards ---------- */
-  .suggest{border:1px solid var(--purple-2);border-radius:8px;background:#fff;display:grid;grid-template-columns:repeat(3,1fr)}
-  .suggest > div{padding:20px 24px;display:flex;flex-direction:column;gap:12px}
-  .suggest > div + div{border-left:1px solid var(--line)}
-  .suggest h4{margin:0;font-size:17px;display:flex;gap:8px;align-items:center}
-  .suggest p{margin:0;font-size:15px;flex:1}
-  .suggest .acts{display:flex;justify-content:space-between;align-items:center;gap:12px}
-  .suggest .acts a{display:inline-flex;gap:8px;align-items:center}
-  .more{display:flex;gap:16px}
-  .more .card{width:312px;padding:16px;display:flex;flex-direction:column;gap:8px}
-  .more h3{margin:0;font-size:22px}
-  .more b{font-size:15px}
-  .more p{margin:0 0 16px;font-size:15px}
-  hr.div{border:0;border-top:1px solid var(--line);margin:0 0 24px}
-  .notice{font-size:11px;color:var(--text);line-height:1.8;max-width:920px;margin:48px 0 0 20px}
-
-  /* ---------- modal + toast ---------- */
-  .scrim{position:fixed;inset:0;background:rgba(30,20,40,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
-  .scrim.open{display:flex}
-  .modal{background:#fff;border-radius:12px;max-width:520px;width:100%;padding:24px;box-shadow:0 12px 40px rgba(0,0,0,.2);max-height:calc(100vh - 32px);overflow:auto}
-  .modal fieldset{border:0;padding:0;margin:0 0 16px}
-  .modal legend{font-weight:700;font-size:16px;padding:0;margin-bottom:8px}
-  .opt b{display:block}
-  .opt[hidden]{display:none}
-  .show-more{background:none;border:0;color:var(--purple);font-size:15px;padding:4px 2px;display:inline-flex;gap:6px;align-items:center}
-  .show-more:hover{text-decoration:underline}
-  .btn:disabled{opacity:.4;cursor:not-allowed}
-  .modal h3{margin:0 0 4px;font-size:22px}
-  .modal .sub{color:var(--muted);margin:0 0 16px;font-size:15px}
-  .opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
-  .opt:has(input:checked){border-color:var(--purple);background:var(--purple-tint)}
-  .opt input{margin-top:5px;accent-color:var(--purple)}
-  .opt small{display:block;color:var(--muted);font-size:14px}
-  .modal .foot{display:flex;justify-content:flex-end;gap:12px;margin-top:20px}
-  .kv{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;font-size:15px;margin:0 0 8px}
-  .kv dt{color:var(--muted)}
-  .kv dd{margin:0}
-  .copy{display:flex;gap:8px}
-  .copy input{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;color:var(--text)}
-  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#2b2430;color:#fff;padding:12px 20px;border-radius:8px;opacity:0;transition:.25s;z-index:60;display:flex;gap:10px;align-items:center;font-size:15px;pointer-events:none}
-  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  .toast i{color:#7ee2b0}
-  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  :focus-visible{outline:3px solid var(--purple-2);outline-offset:2px}
-
-  /* ---------- scenario switcher (desktop only) ---------- */
-  .scenario{position:fixed;left:12px;bottom:12px;z-index:30;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-  .scenario b{font-size:10px;color:#000;line-height:1.2}
-  .scenario button{background:#000;color:#fff;border:1px solid #000;font-weight:700;font-size:10px;padding:2px 6px;border-radius:0;text-align:left}
-  .scenario button[aria-pressed="false"]{background:#fff;color:#000}
-  .scenario button:hover{opacity:.85}
-  @media (max-width:1024px){ .scenario{display:none} }
-
-  /* ---------- responsive helpers (desktop defaults) ---------- */
-  .r-meta,.r-who,.r-acts{display:contents}
-  .r-who{gap:16px}
   .menu-btn,.menu-close,.drawer-extra,.nav-scrim{display:none}
   .menu-btn,.menu-close{background:none;border:0;color:var(--text);font-size:22px;width:44px;height:44px;border-radius:8px}
   .menu-btn:hover,.menu-close:hover{background:var(--purple-tint)}
 
-  /* ================= TABLET  (≤ 1024px) — Figma node 1304:19400 ================= */
-  @media (max-width:1024px){
-    .desk-only{display:none}
-    .menu-btn{display:grid;place-items:center}
-    .topbar{padding:0 16px 0 24px}
-    nav.side{position:fixed;top:0;left:0;bottom:0;height:100vh;width:288px;background:#fff;z-index:45;transform:translateX(-100%);transition:transform .25s ease;box-shadow:4px 0 24px rgba(0,0,0,.12);padding-top:8px}
-    body.nav-open nav.side{transform:none}
-    .nav-scrim{position:fixed;inset:0;background:rgba(30,20,40,.45);z-index:44}
-    body.nav-open .nav-scrim{display:block}
-    .menu-close{display:grid;place-items:center;margin:0 8px 8px auto}
-    .drawer-extra{display:flex;flex-direction:column;gap:4px;padding:16px 24px;border-top:1px solid var(--line)}
-    .drawer-extra a{display:flex;gap:12px;align-items:center;padding:8px 0;color:var(--text);font-size:15px}
-    .drawer-extra .btn{align-self:flex-start;margin-top:8px}
-    main{padding:16px 24px 48px}
-    .notice{margin-left:0}
-  }
+  /* ---------- important updates ---------- */
+  .updates{padding:16px}
+  .upd{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .upd[hidden]{display:none}
+  .upd .who{flex:1;display:flex;gap:12px;align-items:center;min-width:0}
+  .upd .txt{flex:1;min-width:0}
+  .upd .t{font-size:16px}
+  .upd .t .warn{color:var(--orange);font-weight:700}
+  .upd .s{font-size:14px}
+  .upd .acts{display:flex;align-items:center;gap:16px;flex:none}
+  .upd .acts .link-btn{padding:8px 16px}
+  .upd .view-m{display:none}
+  .upd.flash{animation:flash 1.6s ease}
+  @keyframes flash{0%,60%{background:#fff0e8}100%{background:transparent}}
+  .avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none;object-fit:cover;box-shadow:0 1px 3px rgba(48,49,51,.25)}
+  .avatar.lg{width:56px;height:56px;font-size:20px}
+  .avatar.initial{background:#747275;box-shadow:none}
+  .avatar.icon{box-shadow:none;border-radius:0}
+  .more-btn{display:block;margin:8px auto 0;background:none;border:0;color:var(--purple);font-size:14px;padding:4px 8px}
+  .more-btn:hover{text-decoration:underline}
+  .more-btn[hidden]{display:none}
 
-  /* ================= MOBILE  (≤ 600px) — Figma node 1304:19187 ================= */
-  @media (max-width:600px){
-    .topbar{height:64px;padding:0 8px 0 16px}
-    .topbar svg{width:92px;height:32px}
-    main{padding:16px 16px 40px}
-    h1{font-size:28px;line-height:1.25}
-    .section{margin-bottom:32px}
-    .sessions{padding:12px}
+  /* ---------- drivers ---------- */
+  .drivers{border:1px solid var(--purple-line);border-radius:8px;background:#fff;display:grid;grid-template-columns:1fr 1fr;padding:24px 16px}
+  .drivers > div{display:flex;flex-direction:column;gap:16px;padding-right:40px}
+  .drivers > div + div{border-left:1px solid var(--line);padding:0 0 0 51px}
+  .drivers h3{font-size:22px}
+  .drivers p{margin:0;flex:1}
+  .drivers .acts{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 
-    /* section sub-headers: link drops under the title */
-    .subhead{flex-wrap:wrap;row-gap:0}
-    .subhead .grow{flex-basis:100%;height:0}
-    .subhead .link-btn{padding-left:0}
+  /* ---------- commercial slot (beside drivers) ---------- */
+  .drivers-row{display:flex;gap:16px;align-items:stretch}
+  .drivers-row .drivers{flex:1;min-width:0}
+  .promo{width:367px;flex:none;border:1px solid var(--purple-line);border-radius:8px;background:#fff;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .promo h3{font-size:22px;line-height:1.3}
+  .promo img{display:block;width:100%;height:100px;object-fit:cover}
+  .promo p{margin:0;color:#000;flex:1}
+  .promo .btn{width:100%;min-height:44px}
+  /* Option 2 — Figma 2346:43502: smaller title, square image beside the text */
+  .promo-body{display:flex;flex-direction:column;gap:12px;flex:1}
+  .promo.opt2 h3{font-size:18px}
+  .promo.opt2 .promo-body{flex-direction:row;align-items:center}
+  .promo.opt2 img{width:150px;height:150px;flex:none}
+  /* Option 2 on desktop: Find / Book / Commercial slot get equal content widths.
+     Drivers padding: 16+16 outer, 24 each side of the 1px divider; promo padding 16+16, border 1+1.
+     Solving drivers-col content = promo content gives promo width = (row − 31px) / 3. */
+  html:not(.bp-t) .drivers-row.opt2 .promo{width:calc((100% - 31px) / 3)}
+  html:not(.bp-t) .drivers-row.opt2 .drivers > div{padding-right:24px}
+  html:not(.bp-t) .drivers-row.opt2 .drivers > div + div{padding:0 0 0 24px}
 
-    /* alert: title, message and link stack */
-    .alert-row{display:block}
-    .alert-row i.fa-triangle-exclamation{margin-right:8px}
-    .alert-row strong::after{content:"\A";white-space:pre}
-    .alert-row .link-btn{display:flex;margin-top:8px;padding-left:0}
+  /* ---------- variant control panel (prototype only) — Figma 2341:43444 ---------- */
+  .vpanel{position:fixed;top:0;right:0;bottom:0;width:300px;background:#000;color:#fff;z-index:70;padding:79px 24px 24px;overflow:auto;transform:translateX(100%);transition:transform .25s ease}
+  html.panel-open .vpanel{transform:none}
+  html.panel-push body{padding-right:300px}
+  html.panel-push .toast{left:calc(50% - 150px)}
+  .vpanel h2{font-size:24px;line-height:1.5;margin:0 0 13px;color:#fff}
+  .vp-group + .vp-group{margin-top:40px}
+  .vp-opts{display:flex}
+  .vp-opts button{background:none;border:1px solid #fff;color:#fff;font-size:24px;line-height:1.5;padding:10px}
+  .vp-opts button[aria-pressed="true"]{background:#fff;color:#000;font-weight:700}
+  .vp-opts button:focus-visible,.vp-close:focus-visible,.vp-open:focus-visible{outline-color:#fff}
+  .vp-close{position:absolute;top:20px;right:20px;background:none;border:0;color:#fff;font-size:24px;width:44px;height:44px;border-radius:8px}
+  .vp-close:hover{background:#222}
+  .vp-open{position:fixed;right:16px;bottom:16px;z-index:69;background:#000;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;display:flex;gap:8px;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  html.panel-open .vp-open{display:none}
 
-    /* session rows: date+time / worker+chip / actions */
-    .row{flex-wrap:wrap;gap:8px 12px;padding:12px}
-    .row > span.grow{display:none}
-    .r-meta,.r-who,.r-acts{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;flex-basis:100%}
-    .row .when,.row .time{min-width:0}
-    .r-acts .btn{flex:1;justify-content:center}
+  /* ---------- sessions ---------- */
+  .ses-title{display:none}
+  .sessions{padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+  .cal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .cal-head h3{font-size:28px;color:var(--orange);line-height:36px}
+  .cal-head .show-cal{background:none;border:0;color:var(--purple-2);font-size:15px;display:inline-flex;gap:10px;align-items:center;padding:2px 0;white-space:nowrap}
+  .cal-head .show-cal:hover{text-decoration:underline}
+  .week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0 16px}
+  .day{background:none;border:0;border-radius:6px;padding:6px 0;display:flex;flex-direction:column;align-items:center;color:var(--text);height:70px;justify-content:center}
+  .day small{font-size:13px}
+  .day b{font-size:20px;line-height:1.3}
+  .day:hover{background:var(--purple-tint)}
+  .day[aria-pressed="true"]{background:var(--plum);color:#fff}
+  .entry{background:var(--bg);border-left:4px solid var(--plum-line);border-radius:4px;padding:12px 16px;box-shadow:0 1px 3px rgba(48,49,51,.1)}
+  .entry + .entry{margin-top:8px}
+  .entry b{display:block;color:var(--plum)}
+  .entry span{font-size:15px}
+  .entry.none{border-left-color:var(--line);box-shadow:none}
+  .isu h4{margin:0 0 8px;font-size:18px}
+  .scard{background:var(--bg);border-left:4px solid var(--purple);border-radius:4px;padding:16px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+  .scard + .scard{margin-top:8px}
+  .scard[hidden]{display:none}
+  .scard h5{margin:0;font-size:18px}
+  .scard p{margin:0}
+  .chip{display:inline-flex;align-items:center;gap:10px;border-radius:14px;padding:2px 12px;background:var(--peach)}
+  .chip-grey{background:#ebebeb;font-size:15px}
+  .accordion{width:100%;margin-top:8px;background:#fff;border:2px solid var(--purple);color:var(--purple);border-radius:4px;padding:8px;display:flex;justify-content:center;align-items:center;gap:10px}
+  .accordion:hover{background:var(--purple-tint)}
 
-    /* completed: everything stacks, steps run vertically */
-    .completed .row{flex-direction:column;align-items:flex-start;gap:12px}
-    .completed .c-info{width:auto;margin-right:0}
-    .steps{flex-direction:column;align-items:flex-start;gap:8px}
+  /* ---------- agreements + jobs ---------- */
+  .agr{padding:16px;display:flex;align-items:center;gap:16px}
+  .agr .grow{flex:1}
+  .agr b{display:block}
+  .agr .grow a{white-space:nowrap}
+  .agr .side-acts{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  .job{padding:16px;display:flex;align-items:center;gap:16px;margin-bottom:8px}
+  .job[hidden]{display:none}
+  .job .grow{flex:1;min-width:0}
+  .job b{display:block}
 
-    /* agreements: avatar + text, actions underneath */
-    .list .row{padding:12px}
-    .a-text{flex:1 1 calc(100% - 54px) !important;display:block !important}
-    .list .r-acts{padding-left:0} /* actions start on the avatar's left edge */
+  .notice{font-size:11px;line-height:1.8;max-width:1050px;margin:64px auto 0;padding:0 24px}
 
-    /* open jobs: one column, full-width button */
-    .job{grid-template-columns:1fr;row-gap:12px;padding:12px}
-    .job .btn{width:100%;justify-content:center}
+  /* ---------- toast ---------- */
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#2b2430;color:#fff;padding:12px 20px;border-radius:8px;opacity:0;transition:.25s;z-index:60;display:flex;gap:10px;align-items:center;font-size:15px;pointer-events:none;max-width:calc(100% - 32px)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast i{color:#7ee2b0}
 
-    /* suggestion cards stack with dividers */
-    .suggest{grid-template-columns:1fr}
-    .suggest > div{padding:20px 16px}
-    .suggest > div + div{border-left:0;border-top:1px solid var(--line)}
-    .suggest .acts{justify-content:flex-start;flex-wrap:wrap;gap:8px 24px}
+  /* ================= TABLET (≤ 1024px) — Figma 2194:17887 ================= */
+  /* breakpoint ≤1024px of dashboard width — class set by fitBreakpoints() */
+    html.bp-t .desk-only{display:none}
+    html.bp-t .menu-btn{display:grid;place-items:center}
+    html.bp-t .topbar{padding:0 16px 0 24px}
+    html.bp-t nav.side{position:fixed;top:0;left:0;bottom:0;height:100vh;width:288px;background:#fff;z-index:45;transform:translateX(-100%);transition:transform .25s ease;box-shadow:4px 0 24px rgba(0,0,0,.12);padding-top:8px}
+    html.bp-t body.nav-open nav.side{transform:none}
+    html.bp-t .nav-scrim{position:fixed;inset:0;background:rgba(30,20,40,.45);z-index:44}
+    html.bp-t body.nav-open .nav-scrim{display:block}
+    html.bp-t .menu-close{display:grid;place-items:center;margin:0 8px 8px auto}
+    html.bp-t .drawer-extra{display:flex;flex-direction:column;gap:4px;padding:16px 24px;border-top:1px solid var(--line)}
+    html.bp-t .drawer-extra a{display:flex;gap:12px;align-items:center;padding:8px 0;color:var(--text);font-size:15px}
+    html.bp-t .drawer-extra .btn{align-self:flex-start;margin-top:8px}
+    html.bp-t main{padding:16px 24px 48px}
+    html.bp-t .notice{padding:0}
+    html.bp-t .drivers > div{padding-right:16px}
+    html.bp-t .drivers > div + div{padding-left:24px}
+    html.bp-t .drivers .acts{gap:8px}
+    html.bp-t .drivers .link-btn{padding:8px 4px}
+    html.bp-t .ses-title{display:block;margin-bottom:8px}
+    html.bp-t .cal-head h3{font-size:18px;color:var(--text);line-height:28px}
+    html.bp-t .sessions{gap:24px}
 
-    .more{flex-direction:column}
-    .more .card{width:100%}
-    .notice{font-size:10px}
+  /* narrow tablet: no room for the commercial slot beside the drivers, so it drops below */
+  /* breakpoint ≤860px of dashboard width — class set by fitBreakpoints() */
+    html.bp-n .drivers-row{flex-direction:column}
+    html.bp-n .promo{width:auto}
 
-    .toast{width:calc(100% - 32px);bottom:16px}
-    .modal{padding:20px 16px}
-    .modal .foot{flex-wrap:wrap}
-    .modal .foot .btn{flex:1;justify-content:center}
-  }
-
-  /* ================= CONCEPT 2 ================= */
-  .attention{padding:16px;display:flex;flex-direction:column;gap:8px}
-  .att-head{display:flex;justify-content:space-between;align-items:center}
-  .att-head h2{font-size:18px}
-  .att-head .link-btn{white-space:nowrap;flex:none}
-  .att-list .row{gap:12px;padding:12px 16px}
-  .att-list .row:last-child{border-bottom:1px solid var(--line)}
-  .att-icon{width:20px;flex:none;text-align:center;align-self:flex-start;margin-top:3px}
-  .att-icon .fa-triangle-exclamation{color:#db3f46}
-  .att-icon .fa-file-lines{color:var(--purple)}
-  .att-icon .fa-clock{color:var(--text)}
-  .att-text{flex:1;min-width:0}
-  .att-text .t{font-size:16px}
-  .att-text .s{font-size:14px}
-  .att-list .row.hl{background:var(--orange-tint);border:1px solid var(--orange)}
-  .att-list .row.urgent.flash{background:#ffe0c8}
-  .att-link{font-size:16px;padding:8px 4px;margin-right:12px}
-  .att-more{background:none;border:0;padding:4px 0;color:var(--purple);font-size:14px;text-align:left}
-  .att-more:hover{text-decoration:underline}
-  .att-list .extra[hidden]{display:none}
-
-  .ses-head{display:flex;align-items:center;gap:20px;margin-bottom:8px}
-  .ses-wrap{display:flex;gap:12px;align-items:stretch}
-  .ses-cards{display:grid;grid-template-columns:repeat(3,minmax(0,201px)) minmax(0,211px);gap:12px}
-  .scard.more .d{white-space:nowrap}
-  .scard{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:241px}
-  .scard .d{display:flex;align-items:center;gap:8px;font-weight:700;color:#000}
-  .dot{width:8px;height:8px;border-radius:50%;background:#10a164;flex:none}
-  .dot.red{background:#db3f46}
-  .scard .tm{font-size:18px;font-weight:700;color:#000}
-  .scard.cancelled .tm{text-decoration:line-through}
-  .scard .who{color:#000}
-  .scard .chip-peach{background:#ffe0b8;color:var(--text);border-radius:14px;padding:2px 12px;align-self:flex-start;white-space:nowrap}
-  .scard .links{margin-top:auto;display:flex;flex-direction:column;gap:6px}
-  .scard a.u{text-decoration:underline}
-  .scard.more{} /* no orange highlight — same card style as the other sessions */
-  .scard.more .names{display:flex;flex-direction:column;gap:10px;color:#000}
-  .scard.more .btn{margin-top:auto;align-self:flex-start;padding:6px 14px;font-size:16px;line-height:24px}
-  .cal-link{flex:1;display:flex;align-items:center;justify-content:center}
-
-  .jobs3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .jcard{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px}
-  .jcard h4{margin:0;font-size:16px}
-  .jcard p{margin:4px 0 0}
-  .jcard .rep{margin-top:auto}
-  .jcard .btn{justify-content:center;padding:6px 14px;font-size:16px;line-height:24px}
-  .jobs3 .extra[hidden]{display:none}
-
-  @media (max-width:1024px){
-    .ses-wrap{flex-direction:column}
-    .ses-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
-    .cal-link{justify-content:flex-start}
-  }
-  @media (max-width:600px){
-    .attention{padding:12px}
-    .att-list .row{flex-wrap:wrap;padding:12px}
-    .att-text{flex:1 1 calc(100% - 32px)}
-    .att-list .row .btn{margin-left:32px;flex:1;justify-content:center}
-    .att-list .row .att-link{margin-left:28px;padding-left:4px;margin-right:0}
-    .alert-row .link-btn{display:flex}
-    .ses-head{flex-wrap:wrap;gap:4px 16px}
-    .ses-cards{grid-template-columns:minmax(0,1fr)}
-    .scard{min-height:0}
-    .jobs3{grid-template-columns:1fr}
-  }
+  /* ================= MOBILE (≤ 600px) — Figma 2197:19706 ================= */
+  /* breakpoint ≤600px of dashboard width — class set by fitBreakpoints() */
+    html.bp-m .topbar{height:64px;padding:0 8px 0 16px}
+    html.bp-m .topbar svg{width:92px;height:32px}
+    html.bp-m main{padding:16px 16px 40px}
+    html.bp-m h1{font-size:28px}
+    html.bp-m .section{margin-bottom:32px}
+    html.bp-m .sec-head.stack{flex-direction:column;align-items:flex-start;gap:0}
+    /* updates: text beside avatar, View link under text, action full width below */
+    html.bp-m .updates{padding:12px 16px}
+    html.bp-m .upd{flex-direction:column;align-items:stretch;gap:12px;padding:16px 0}
+    html.bp-m .upd .who{align-items:flex-start}
+    html.bp-m .upd .view-m{display:inline-block;margin-top:4px}
+    html.bp-m .upd .acts .link-u{display:none}
+    html.bp-m .upd .acts{justify-content:center}
+    html.bp-m .upd .acts .btn{flex:1}
+    html.bp-m .drivers{grid-template-columns:1fr;padding:24px 16px}
+    html.bp-m .drivers > div{padding:0}
+    html.bp-m .drivers > div + div{border-left:0;border-top:1px solid var(--line);padding:24px 0 0;margin-top:24px}
+    html.bp-m .drivers .acts{flex-direction:column;align-items:stretch;gap:8px}
+    html.bp-m .drivers .btn{width:100%}
+    html.bp-m .drivers .link-btn{justify-content:center}
+    html.bp-m .drivers-row{flex-direction:column;gap:32px}
+    html.bp-m .promo{width:auto}
+    html.bp-m .sessions{grid-template-columns:1fr;gap:32px}
+    html.bp-m .week{gap:0}
+    html.bp-m .day b{font-size:18px}
+    html.bp-m .scard .btn{align-self:flex-start}
+    html.bp-m .agr{flex-wrap:wrap;gap:12px}
+    html.bp-m .agr .grow{min-width:0}
+    html.bp-m .agr .side-acts{display:contents}
+    html.bp-m .agr .chip-grey{align-self:flex-start}
+    html.bp-m .agr .btn{flex-basis:100%;order:3}
+    html.bp-m .job b{word-break:break-word}
+    html.bp-m .notice{font-size:10px;margin-top:40px}
 </style>
 </head>
 <body>
@@ -330,7 +286,7 @@
     <div class="me"><span class="av"><i class="fa-solid fa-user"></i></span><div>Catherine Smith<small>Client</small></div></div>
     <ul class="navlist"><li><a data-nav><i class="fa-solid fa-circle-user"></i>Account</a></li></ul>
     <ul class="navlist">
-      <li><a data-nav class="active"><i class="fa-solid fa-house"></i>Dashboard</a></li>
+      <li><a data-nav class="active"><i class="fa-solid fa-house"></i>Home</a></li>
       <li><a data-nav><i class="fa-solid fa-calendar-days"></i>Manage sessions</a></li>
       <li><a data-nav><i class="fa-solid fa-magnifying-glass"></i>Search workers</a></li>
       <li><a data-nav><i class="fa-solid fa-clipboard"></i>Manage workers</a></li>
@@ -355,219 +311,256 @@
   </nav>
 
   <main>
-    <h1>Good morning, Catherine!</h1>
+    <h1>Home</h1>
 
-    <!-- ================= THINGS THAT REQUIRE YOUR ATTENTION ================= -->
-    <section class="section card attention" id="attention">
-      <div class="att-head"><h2>Things that require your attention</h2>
-        <button class="link-btn" id="toggleAttention" aria-expanded="false">Show all (9)</button></div>
-      <div class="att-list" id="attList"></div>
-      <button class="att-more" id="attMore">+ 4 more</button>
+    <!-- ================= IMPORTANT UPDATES ================= -->
+    <section class="section" id="updates">
+      <div class="sec-head stack"><h2 id="updTitle">Important updates</h2>
+        <button class="show-all" id="toggleUpdates" aria-expanded="false" aria-controls="updList">Show all <i class="fa-solid fa-chevron-right"></i></button></div>
+      <div class="card updates">
+        <div id="updList"></div>
+        <button class="more-btn" id="updMore" aria-controls="updList"></button>
+      </div>
     </section>
 
-    <!-- ================= UPCOMING SESSIONS ================= -->
+    <!-- ================= DRIVERS ================= -->
+    <div class="section drivers-row">
+      <section class="drivers" aria-label="Find and book support">
+        <div>
+          <h3>Find support workers</h3>
+          <p>More support, more flexibility. Post a job describing the support you need, and receive applications from workers near you.</p>
+          <div class="acts"><button class="btn btn-primary" data-msg="post">Post a job</button><button class="link-btn" data-msg="search">Search workers</button></div>
+        </div>
+        <div>
+          <h3>Book your support workers</h3>
+          <p>Need extra support? Quickly book a session with any of your existing workers, any time.</p>
+          <div class="acts"><button class="btn btn-secondary" data-msg="book">Book a session</button></div>
+        </div>
+      </section>
+      <!-- Commercial slot — Figma desktop 1722:56822 · tablet 2197:20005 · mobile 2197:20615 -->
+      <!-- Option 2 — Figma 2346:43459. Variant is switched from the control panel. -->
+      <aside class="promo" id="promo" aria-label="Commercial slot">
+        <h3 id="promoTitle">Commercial slot</h3>
+        <div class="promo-body">
+          <img src="assets/commercial-slot.png" alt="">
+          <p>This is a commercial slot. text goes here</p>
+        </div>
+        <button class="btn btn-secondary" data-msg="promo">Action</button>
+      </aside>
+    </div>
+
+    <!-- ================= SESSIONS ================= -->
     <section class="section" id="sessions">
-      <div class="ses-head"><h2>Upcoming sessions</h2>
-        <button class="link-btn" data-modal="book"><i class="fa-solid fa-circle-plus"></i>Book a session</button></div>
-      <div class="ses-wrap">
-        <div class="ses-cards" id="sesCards"></div>
-        <div class="cal-link"><button class="link-btn" data-stub="This takes users to the existing session calendar">Show calendar <i class="fa-solid fa-chevron-right"></i></button></div>
+      <h2 class="ses-title">Sessions</h2>
+      <div class="card sessions">
+        <div>
+          <div class="cal-head"><h3>Calendar</h3>
+            <button class="show-cal" data-msg="calendar">Show calendar <i class="fa-solid fa-chevron-right"></i></button></div>
+          <div class="week" id="week" role="group" aria-label="This week"></div>
+          <div id="dayEntries" aria-live="polite"></div>
+        </div>
+        <div class="isu">
+          <h4>Important session updates</h4>
+          <div id="sesUpdates"></div>
+          <button class="accordion" id="sesMore" aria-expanded="false"><i class="fa-solid fa-chevron-down"></i><span>1 more item</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PENDING AGREEMENTS ================= -->
+    <section class="section">
+      <div class="sec-head stack"><h2>Pending agreements (1)</h2>
+        <button class="show-all" data-msg="agreements">Show all <i class="fa-solid fa-chevron-right"></i></button></div>
+      <div class="card agr">
+        <img class="avatar lg" src="assets/avatar-lisa.jpg" alt="">
+        <div class="grow"><b>Lisa M.</b><a data-msg="profile">View profile</a></div>
+        <div class="side-acts"><span class="chip chip-grey">Pending</span><button class="btn btn-secondary" data-msg="agreement">View</button></div>
       </div>
     </section>
 
     <!-- ================= OPEN JOBS ================= -->
-    <section class="section" id="jobs">
-      <div class="section-head"><h2>Open jobs</h2>
-        <button class="link-btn" id="toggleJobs" aria-expanded="false">Show all (5) <i class="fa-solid fa-chevron-right"></i></button></div>
-      <div class="jobs3" id="jobList"></div>
-      <div class="suggest" style="margin-top:8px">
-        <div>
-          <h4><i class="fa-solid fa-hand-holding-heart"></i>Like being supported by Lisa?</h4>
-          <p>Lisa M. provides other services too. Get more support from a worker you already know and trust.</p>
-          <div class="acts"><a data-modal="book"><i class="fa-solid fa-calendar-days"></i>Book a session</a><a data-stub="Opening Lisa M.'s profile">View profile</a></div>
-        </div>
-        <div>
-          <h4><i class="fa-solid fa-user-group"></i>Share with your shortlist</h4>
-          <p>Share your open job with your selected workers from your shortlist.</p>
-          <div class="acts"><a data-modal="shortlist"><i class="fa-solid fa-paper-plane"></i>Share job</a></div>
-        </div>
-        <div>
-          <h4><i class="fa-solid fa-arrow-right-arrow-left"></i>Turn your search into a job post</h4>
-          <p>Your last search: <b>Daily living, social &amp; community activities · Sydney NSW</b><br>Quickly turn your search into a job and let the workers come to you.</p>
-          <div class="acts"><a data-stub="This takes users to the job posting flow with the previous search criteria prefilled so users can skip several job posting steps"><i class="fa-solid fa-arrow-right-arrow-left"></i>Turn my search into job</a></div>
-        </div>
-      </div>
-    </section>
-
-    <hr class="div">
     <section class="section">
-      <div class="section-head"><h2>More from Mable</h2></div>
-      <div class="more">
-        <div class="card"><h3>Mable Direct</h3><b>Subheader copy</b><p>test goes here</p><a data-stub="Mable Direct">Action link</a></div>
-        <div class="card"><h3>Download Mable app</h3><b>Subheader copy</b><p>test goes here</p><a data-stub="Mable app">Action link</a></div>
-      </div>
+      <div class="sec-head"><h2>Open jobs (5)</h2>
+        <button class="show-all" data-msg="jobs">Show all <i class="fa-solid fa-chevron-right"></i></button></div>
+      <div id="jobList"></div>
     </section>
 
     <p class="notice">Important Notice: While we verify certain key information (police checks, key qualifications, references) during the on-boarding of each Support Worker, Support Worker's represent other information about themselves to customers via their profiles that we do not independently verify. In exercising your choice of Support Worker(s) and booking them directly, we recommend that you check their credentials and original documents when you first meet them and provide ongoing supervision. We recommend that Support Workers take a file of their key documents with them to their first meeting.</p>
   </main>
 </div>
 
-<!-- ================= MODAL + TOAST ================= -->
-<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-  <div class="modal" id="modal"></div>
-</div>
-<div class="toast" id="toast"><i class="fa-solid fa-circle-check"></i><span></span></div>
+<!-- ================= VARIANT CONTROL PANEL (prototype only) ================= -->
+<aside class="vpanel" id="vpanel" aria-label="Prototype variants">
+  <button class="vp-close" id="vpClose" aria-label="Hide variant panel"><i class="fa-solid fa-xmark"></i></button>
+  <div class="vp-group">
+    <h2 id="vpPromoLabel">Commercial slot</h2>
+    <div class="vp-opts" role="group" aria-labelledby="vpPromoLabel" id="vpPromo">
+      <button data-variant="1" aria-pressed="true">Option 1</button>
+      <button data-variant="2" aria-pressed="false">Option 2</button>
+    </div>
+  </div>
+</aside>
+<button class="vp-open" id="vpOpen" aria-controls="vpanel"><i class="fa-solid fa-sliders"></i>Variants</button>
+
+<div class="toast" id="toast" role="status"><i class="fa-solid fa-circle-check"></i><span></span></div>
 
 <script>
-/* ---------- data (Concept 2) ---------- */
-const cancellations = [
-  {id:'x1', who:'Steve Watts',  when:'Tue 24 Nov', time:'3 pm - 8 pm'},
-  {id:'x2', who:'Bonny Thomas', when:'Wed 25 Nov', time:'10 am - 12 pm'},
-  {id:'x3', who:'Allen Bridge', when:'Sat 28 Nov', time:'11 am - 1 pm'},
+/* ---------- data ---------- */
+// Photos and icon exported from Figma (Important updates list, node 2194:18555).
+// Members with no photo get a grey initial avatar — same grey as the applications icon (#747275).
+const PHOTOS = {Steve:'assets/avatar-steve.jpg', Bonny:'assets/avatar-bonny.jpg', Lisa:'assets/avatar-lisa.jpg', Linda:'assets/avatar-linda.jpg'};
+// Ordering rule: cancellations first, then agreements, then applications, then support hour reviews.
+// Within a type, the oldest date comes first. The first VISIBLE rows show; the rest sit behind "+ N more".
+const PRIORITY = {cancel:0, agreement:1, apps:2, hours:3};
+const VISIBLE = 5;
+const updates = [
+  {who:'Steve', type:'cancel', date:'2026-11-24', title:'<span class="warn">Tue 24 Nov, 3pm to 8pm, cancelled</span> by <b>Steve</b>', sub:"Find a replacement. We'll check who's free, you choose.", btn:'Find replacement'},
+  {who:'Bonny', type:'cancel', date:'2026-11-25', title:'<span class="warn">Wed 25 Nov, 2pm to 4pm, cancelled</span> by <b>Bonny</b>', sub:"Find a replacement. We'll check who's free, you choose.", btn:'Find replacement'},
+  {who:'Lisa',  type:'agreement', title:'<b>New agreement</b> sent by <b>Lisa</b>', sub:'Social support, sports and exercise · waiting for your reply.', btn:'Review agreement'},
+  {icon:'assets/icon-applications.svg', type:'apps', title:'<b>2 applications</b>', sub:'Job title · One-off', btn:'View applications'},
+  {who:'Linda', type:'hours', date:'2026-11-25', title:'<b>Support hour review</b> submitted by <b>Linda J</b>', sub:'$200 · Fri 25 Nov · 10 am - 12 pm', btn:'Review hours'},
+  {who:'Allen', type:'hours', date:'2026-11-26', title:'<b>Support hour review</b> submitted by <b>Allen Bridge</b>', sub:'$150 · Sat 26 Nov · 11 am - 1 pm', btn:'Review hours'},
+  {who:'Agnes', type:'hours', date:'2026-11-23', title:'<b>Support hour review</b> submitted by <b>Agnes Gong</b>', sub:'$120 · Mon 23 Nov · 9 am - 12 pm', btn:'Review hours'},
+].sort((a,b)=> PRIORITY[a.type]-PRIORITY[b.type] || (a.date||'').localeCompare(b.date||''))
+ .map((u,i)=>({...u,
+   extra: i>=VISIBLE,
+   // only the first (most urgent) cancellation gets the filled button
+   style: u.type!=='cancel' ? 'link' : (i===0 ? 'primary' : 'secondary')}));
+const week = [
+  {d:'M', n:21, entries:[{who:'Bonny Thomas', time:'Planned 9:00 am to 11:00 am'}]},
+  {d:'T', n:22, entries:[]},
+  {d:'W', n:23, entries:[{who:'Agnes Gong', time:'Planned 1:00 pm to 3:00 pm'}]},
+  {d:'T', n:24, entries:[{who:'Madeline Thomas', time:'Planned 3:00 pm to 8:00 pm'}]},
+  {d:'F', n:25, entries:[{who:'Linda J', time:'Planned 10:00 am to 12:00 pm'}]},
+  {d:'S', n:26, entries:[]},
+  {d:'S', n:27, entries:[]},
 ];
-// Figma node 1370:32508 — only the soonest cancellation is highlighted; agreement/hours actions are tertiary links
-const attention = [
-  {type:'cancel',    icon:'fa-triangle-exclamation', title:'Steve cancelled Tue 24 Nov, 3–8pm', sub:"Weekly personal care · we'll check who's free, you choose", btn:'Find replacement', style:'primary', urgent:true, highlight:true},
-  {type:'cancel',    icon:'fa-triangle-exclamation', title:'Bonny cancelled Mon 1 Dec, 3–8pm',  sub:"Weekly personal care · we'll check who's free, you choose", btn:'Find replacement', style:'secondary', urgent:true},
-  {type:'cancel',    icon:'fa-triangle-exclamation', title:'Allen cancelled Tue 2 Dec, 3–8pm',  sub:"Weekly personal care · we'll check who's free, you choose", btn:'Find replacement', style:'secondary', urgent:true},
-  {type:'agreement', icon:'fa-file-lines', title:'<b>Lisa</b> sent you a <b>new agreement</b>', sub:'Weekend personal care · waiting for your reply', btn:'View agreement', style:'link'},
-  {type:'hours',     icon:'fa-clock', title:'<b>Bonny Thomas</b> ask for <b>support hour review</b>', sub:'$200 · Fri 25 Nov · 10 am - 12 pm', btn:'Review &amp; approve', style:'link'},
-  // the "+ 4 more" (from Bob's amended agreement)
-  {type:'agreement', icon:'fa-file-lines', title:'<b>Bob</b> sent you an <b>amended agreement</b>', sub:'Weekend personal care · waiting for your reply', btn:'View agreement', style:'link', extra:true},
-  {type:'hours',     icon:'fa-clock', title:'<b>Allen Bridge</b> ask for <b>support hour review</b>', sub:'$150 · Sat 26 Nov · 11 am - 1 pm', btn:'Review &amp; approve', style:'link', extra:true},
-  {type:'hours',     icon:'fa-clock', title:'<b>Agnes Gong</b> ask for <b>support hour review</b>', sub:'$120 · Mon 23 Nov · 9 am - 12 pm', btn:'Review &amp; approve', style:'link', extra:true},
-  {type:'apps',      icon:'fa-briefcase', title:'<b>9 applications</b> for your job', sub:'Preparing meals & clean house', btn:'9 applications', style:'link', extra:true},
-];
-const sessionCards = [
-  {id:'c1', when:'Today',       time:'3 pm - 8 pm',   who:'Bonny Thomas'},
-  {id:'c2', when:'Thur 24 Nov', time:'3 pm - 8 pm',   who:'Steve Watts', cancelled:true},
-  {id:'c3', when:'Fri 27 Nov',  time:'10 am - 12 pm', who:'Bonny Thomas'},
+const sessionUpdates = [
+  {who:'Steve', when:'Weekly on Monday, 12 pm to 3 pm'},
+  {who:'Bonny', when:'Weekly on Wednesday, 2 pm to 4 pm', extra:true},
 ];
 const jobs = [
-  {id:'j1', title:'Preparing meals & clean house', desc:'Congratulations! You have new applications!', cta:'9 applications'},
-  {id:'j2', title:'Help shopping in Burwood', desc:'Share your job with support workers we recommend to find support faster.', cta:'Share job'},
-  {id:'j3', title:'Job title goes here', desc:'Share your job with support workers we recommend to find support faster.', cta:'Share job'},
-  {id:'j4', title:'Weekly gardening', desc:'Share your job with support workers we recommend to find support faster.', cta:'Share job', extra:true},
-  {id:'j5', title:'Personal care mornings', desc:'Share your job with support workers we recommend to find support faster.', cta:'Share job', extra:true},
+  {title:'Help shopping in Burwood', replies:0},
+  {title:'Preparing meals & clean house', replies:2},
+  {title:'Weekly gardening', replies:0},
+  {title:'Personal care mornings', replies:0, extra:true},
+  {title:'Social outing on weekends', replies:1, extra:true},
 ];
-const shortlist = [
-  {id:'w1', name:'Lisa M.',     services:'Domestic assistance · Meal preparation'},
-  {id:'w2', name:'Agnes Gong',  services:'Social & community activities · Transport'},
-  {id:'w3', name:'Sherry Lee',  services:'Personal care · Nursing'},
-  {id:'w4', name:'Bob B.',      services:'Gardening · Home maintenance'},
-];
-const state = { showAllAttention:false, showAllJobs:false };
+const state = {allUpdates:false, day:3, moreSessions:false};
 
-/* ---------- toast messages (same as Concept 1) ---------- */
+/* ---------- toast messages ---------- */
 const MSG = {
-  replace:   'This takes users to the existing find replacement flow',
-  hours:     'This takes users to the existing support hour details page',
-  agreement: 'This takes users to the existing agreement details page',
-  session:   'This takes users to the session details page',
-  book:      'This takes users to the session booking details page',
-  apps:      'Open the existing application page with the job title prefilled in the filters',
-  share:     'This takes users to the recommended workers in the job details page',
+  cancel:     'This takes users to the existing find replacement flow',
+  view:       'This takes users to the session details page',
+  agreement:  'This takes users to the existing agreement details page',
+  apps:       'Open the existing application page with the job title prefilled in the filters',
+  hours:      'This takes users to the existing support hour details page',
+  post:       'This takes users to the job posting flow',
+  search:     'This takes users to search workers',
+  book:       'This takes users to the session booking details page',
+  calendar:   'This takes users to the existing session calendar',
+  agreements: 'This takes users to the pending agreement list',
+  jobs:       'This takes users to the Jobs / Active page',
+  profile:    "Opening Lisa M.'s profile",
+  job:        'This takes users to the job details page',
+  promo:      'This takes users to the commercial partner offer',
 };
-const MSG_FOR_TYPE = {cancel:MSG.replace, agreement:MSG.agreement, hours:MSG.hours, apps:MSG.apps};
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
-const firstName = n => n.split(' ')[0];
-function toast(msg){ const t=$('#toast'); t.querySelector('span').textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),7600); }
-const ICON_DONE = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 18C7.125 18 4.5 16.5 3.0625 14C1.625 11.5312 1.625 8.5 3.0625 6C4.5 3.53125 7.125 2 10 2C12.8438 2 15.4688 3.53125 16.9062 6C18.3438 8.5 18.3438 11.5312 16.9062 14C15.4688 16.5 12.8438 18 10 18ZM13.5312 8.53125H13.5C13.8125 8.25 13.8125 7.78125 13.5 7.46875C13.2188 7.1875 12.75 7.1875 12.4688 7.46875L9 10.9688L7.53125 9.5C7.21875 9.1875 6.75 9.1875 6.46875 9.5C6.15625 9.78125 6.15625 10.25 6.46875 10.5312L8.46875 12.5312C8.75 12.8438 9.21875 12.8438 9.53125 12.5312L13.5312 8.53125Z" fill="#00874E"/></svg>';
-const ICON_TODO = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="#99979C" stroke-width="2" stroke-dasharray="3 3"/></svg>';
+function toast(msg){ const t=$('#toast'); t.querySelector('span').textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),6000); }
+const avatar = u => u.icon ? `<img class="avatar icon" src="${u.icon}" alt="">`
+  : PHOTOS[u.who] ? `<img class="avatar" src="${PHOTOS[u.who]}" alt="">`
+  : `<span class="avatar initial" aria-hidden="true">${u.who[0]}</span>`;
+const chevron = open => `<i class="fa-solid fa-chevron-${open?'up':'right'}"></i>`;
 
 /* ---------- render ---------- */
-function renderAttention(){
-  $('#attList').innerHTML = attention.map(a=>`<div class="row ${a.urgent?'urgent':''} ${a.highlight?'hl':''} ${a.extra?'extra':''}"${a.extra&&!state.showAllAttention?' hidden':''}>
-      <span class="att-icon"><i class="fa-solid ${a.icon}"></i></span>
-      <span class="att-text"><div class="t">${a.urgent?'<b>'+a.title+'</b>':a.title}</div><div class="s">${a.sub}</div></span>
-      <button class="${a.style==='link'?'link-btn att-link':'btn btn-'+a.style+' btn-md'}" data-type="${a.type}">${a.btn}</button>
-    </div>`).join('');
-  $('#attMore').hidden = state.showAllAttention;
-  $('#toggleAttention').textContent = state.showAllAttention ? 'Show less' : 'Show all (9)';
-  $('#toggleAttention').setAttribute('aria-expanded', state.showAllAttention);
-}
-function renderSessions(){
-  const others = cancellations.filter(c=>c.who!=='Steve Watts');
-  $('#sesCards').innerHTML = sessionCards.map(s=>`<div class="scard ${s.cancelled?'cancelled':''}">
-      <div class="d"><span class="dot ${s.cancelled?'red':''}"></span>${s.when}</div>
-      <div><div class="tm">${s.time}</div><div class="who" style="margin-top:12px">${s.who}</div></div>
-      ${s.cancelled?`<span class="chip-peach">Cancelled by ${firstName(s.who)}</span>`:''}
-      <div class="links">${s.cancelled?'<a class="u" data-msg="replace">Find replacement</a>':''}<a class="u" data-msg="session">View session</a></div>
-    </div>`).join('') + `<div class="scard more">
-      <div class="d"><span class="dot red"></span>+${others.length} cancellations by</div>
-      <div class="names">${others.map(o=>`<span>${o.who}</span>`).join('')}</div>
-      <button class="btn btn-primary" id="viewCancellations">View cancellations</button>
+function renderUpdates(){
+  $('#updList').innerHTML = updates.map(u=>{
+    const view = u.type==='cancel' ? `<button class="link-u" data-msg="view">View</button>` : '';
+    const btn = u.style==='link'
+      ? `<button class="link-btn" data-msg="${u.type}">${u.btn}</button>`
+      : `<button class="btn btn-${u.style}" data-msg="${u.type}">${u.btn}</button>`;
+    return `<div class="upd"${u.extra&&!state.allUpdates?' hidden':''}>
+      <div class="who">${avatar(u)}<div class="txt"><div class="t">${u.title}</div><div class="s">${u.sub}</div>${u.type==='cancel'?`<button class="link-u view-m" data-msg="view">View</button>`:''}</div></div>
+      <div class="acts">${view}${btn}</div>
     </div>`;
-  $('#viewCancellations').onclick=()=>{
-    $('#attention').scrollIntoView({behavior:'smooth',block:'start'});
-    document.querySelectorAll('#attList .row.urgent').forEach(r=>{ r.classList.add('flash'); setTimeout(()=>r.classList.remove('flash'),1600); });
-  };
+  }).join('');
+  const hiddenCount = updates.filter(u=>u.extra).length;
+  $('#updTitle').textContent = `Important updates (${updates.length})`;
+  // the bottom button toggles: "+ N more" when folded, "Show less" when open
+  $('#updMore').textContent = state.allUpdates ? 'Show less' : `+ ${hiddenCount} more`;
+  $('#updMore').setAttribute('aria-expanded', state.allUpdates);
+  $('#updMore').hidden = hiddenCount===0;
+  const t=$('#toggleUpdates'); t.innerHTML=(state.allUpdates?'Show less ':'Show all ')+chevron(state.allUpdates); t.setAttribute('aria-expanded',state.allUpdates);
+}
+function renderWeek(){
+  $('#week').innerHTML = week.map((d,i)=>`<button class="day" aria-pressed="${i===state.day}" aria-label="${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][i]} ${d.n} November"><small>${d.d}</small><b>${d.n}</b></button>`).join('');
+  $('#week').querySelectorAll('.day').forEach((b,i)=>b.onclick=()=>{ state.day=i; renderWeek(); });
+  const e = week[state.day].entries;
+  $('#dayEntries').innerHTML = e.length
+    ? e.map(x=>`<div class="entry"><b>${x.who}</b><span>${x.time}</span></div>`).join('')
+    : `<div class="entry none"><span>No sessions planned</span></div>`;
+}
+function renderSessionUpdates(){
+  $('#sesUpdates').innerHTML = sessionUpdates.map(s=>`<div class="scard"${s.extra&&!state.moreSessions?' hidden':''}>
+      <h5>Your cancelled session with ${s.who}</h5>
+      <p>${s.when}</p>
+      <span class="chip"><i class="fa-solid fa-arrows-rotate"></i>Cancelled by ${s.who}</span>
+      <p>Let us find a replacement. We'll check who's available and interested then, you choose.</p>
+      <button class="btn btn-primary" data-msg="cancel">Find replacement</button>
+    </div>`).join('');
+  const b=$('#sesMore'); b.setAttribute('aria-expanded',state.moreSessions);
+  b.innerHTML = `<i class="fa-solid fa-chevron-${state.moreSessions?'up':'down'}"></i><span>${state.moreSessions?'Show less':'1 more item'}</span>`;
 }
 function renderJobs(){
-  $('#jobList').innerHTML = jobs.map(j=>`<div class="jcard ${j.extra?'extra':''}"${j.extra&&!state.showAllJobs?' hidden':''}>
-      <div><h4>${j.title}</h4><p>${j.desc}</p></div>
-      <div class="rep">0 replies</div>
-      <button class="btn btn-secondary" data-msg="${j.cta==='Share job'?'share':'apps'}">${j.cta}</button>
+  $('#jobList').innerHTML = jobs.map(j=>`<div class="card job"${j.extra?' hidden':''}>
+      <div class="grow"><b>${j.title}</b><span>${j.replies} ${j.replies===1?'reply':'replies'}</span></div>
+      <button class="btn btn-secondary" data-msg="job">View</button>
     </div>`).join('');
-  const t=$('#toggleJobs'); t.innerHTML=(state.showAllJobs?'Show less':'Show all (5)')+' <i class="fa-solid fa-chevron-'+(state.showAllJobs?'up':'right')+'"></i>'; t.setAttribute('aria-expanded',state.showAllJobs);
 }
-function renderAll(){ renderAttention(); renderSessions(); renderJobs(); }
 
-/* ---------- modal ---------- */
-let lastFocus=null;
-function openModal(html){ lastFocus=document.activeElement; $('#modal').innerHTML=html; $('#scrim').classList.add('open'); const f=$('#modal').querySelector('input,button'); f&&f.focus(); }
-function closeModal(){ $('#scrim').classList.remove('open'); lastFocus&&lastFocus.focus&&lastFocus.focus(); }
-$('#scrim').addEventListener('click',e=>{ if(e.target.id==='scrim'||e.target.closest('[data-close]')) closeModal(); });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeModal(); setNav(false); } });
+/* ---------- events ---------- */
+$('#toggleUpdates').onclick=()=>{ state.allUpdates=!state.allUpdates; renderUpdates(); };
+$('#updMore').onclick=()=>{ state.allUpdates=!state.allUpdates; renderUpdates(); if(state.allUpdates) document.querySelectorAll('#updList .upd')[VISIBLE]?.classList.add('flash'); };
+$('#sesMore').onclick=()=>{ state.moreSessions=!state.moreSessions; renderSessionUpdates(); };
+
 function setNav(open){ document.body.classList.toggle('nav-open',open); $('#menuBtn').setAttribute('aria-expanded',open); if(open) $('#menuClose').focus(); }
 $('#menuBtn').onclick=()=>setNav(true);
 $('#menuClose').onclick=()=>{ setNav(false); $('#menuBtn').focus(); };
 $('#navScrim').onclick=()=>setNav(false);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') setNav(false); });
 
-function shortlistModal(){
-  const MAX=2;
-  const jobOpt=(j,i)=>`<label class="opt"${i>=MAX?' data-more hidden':''}><input type="radio" name="job" value="${j.id}"${i===0?' checked':''}><span><b>${j.title}</b><small>${j.desc}</small></span></label>`;
-  const rest=jobs.length-MAX;
-  openModal(`<h3 id="modalTitle">Share a job with your shortlist</h3>
-    <p class="sub">Choose a job, then the workers you'd like to invite to apply.</p>
-    <fieldset><legend>Open job</legend>
-      ${jobs.map((j,i)=>jobOpt({...j},i)).join('')}
-      ${rest>0?`<button type="button" class="show-more" id="moreJobs" aria-expanded="false">Show ${rest} more <i class="fa-solid fa-chevron-down"></i></button>`:''}
-    </fieldset>
-    <fieldset><legend>Shortlisted workers</legend>
-      ${shortlist.map(w=>`<label class="opt"><input type="checkbox" name="worker" value="${w.id}"><span><b>${w.name}</b><small>${w.services}</small></span></label>`).join('')}
-    </fieldset>
-    <div class="foot"><button class="btn btn-secondary" data-close>Cancel</button><button class="btn btn-primary" id="doShare" disabled>Share job</button></div>`);
-  const m=$('#modal'), more=$('#moreJobs'), btn=$('#doShare');
-  if(more) more.onclick=()=>{ const open=more.getAttribute('aria-expanded')!=='true';
-    m.querySelectorAll('[data-more]').forEach(el=>el.hidden=!open);
-    more.setAttribute('aria-expanded',open);
-    more.innerHTML = open?'Show less <i class="fa-solid fa-chevron-up"></i>':`Show ${rest} more <i class="fa-solid fa-chevron-down"></i>`; };
-  const picked=()=>[...m.querySelectorAll('input[name=worker]:checked')];
-  m.querySelectorAll('input[name=worker]').forEach(cb=>cb.onchange=()=>{ const n=picked().length; btn.disabled=n===0; btn.textContent = n? `Share with ${n} worker${n===1?'':'s'}` : 'Share job'; });
-  btn.onclick=()=>{ const job=jobs.find(j=>j.id===m.querySelector('input[name=job]:checked').value); const n=picked().length; closeModal(); toast(`“${job.title}” shared with ${n} worker${n===1?'':'s'}`); };
-}
-
-/* ---------- events ---------- */
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-msg],[data-type],[data-modal],[data-stub],[data-nav]');
+  const el=e.target.closest('[data-msg],[data-stub],[data-nav]');
   if(!el) return;
   e.preventDefault();
   const d=el.dataset;
   if(d.msg) return toast(MSG[d.msg]);
-  if(d.type) return toast(MSG_FOR_TYPE[d.type]);
-  if(d.modal==='shortlist') return shortlistModal();
-  if(d.modal==='book') return toast(MSG.book);
-  if('nav' in d){ setNav(false); document.querySelectorAll('[data-nav]').forEach(a=>a.classList.remove('active')); el.classList.add('active'); if(el.textContent.trim()!=='Dashboard') toast(`“${el.textContent.trim()}” isn't part of this prototype`); return; }
+  if('nav' in d){ setNav(false); document.querySelectorAll('[data-nav]').forEach(a=>a.classList.remove('active')); el.classList.add('active'); if(el.textContent.trim()!=='Home') toast(`“${el.textContent.trim()}” isn't part of this prototype`); return; }
   if(d.stub) return toast(d.stub);
 });
-$('#toggleAttention').onclick=()=>{ state.showAllAttention=!state.showAllAttention; renderAttention(); };
-$('#attMore').onclick=()=>{ state.showAllAttention=true; renderAttention(); };
-$('#toggleJobs').onclick=()=>{ state.showAllJobs=!state.showAllJobs; renderJobs(); };
 
-renderAll();
+/* ---------- variant control panel ---------- */
+const PROMO_TITLES = {1:'Commercial slot', 2:'Commercial slot title goes here'};
+function setPromo(v){
+  localStorage.setItem('cs-variant', v);
+  $('#promo').classList.toggle('opt2', v==='2');
+  $('.drivers-row').classList.toggle('opt2', v==='2');
+  $('#promoTitle').textContent = PROMO_TITLES[v];
+  document.querySelectorAll('#vpPromo [data-variant]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.variant===v));
+}
+function setPanel(open){
+  localStorage.setItem('cs-panel', open ? 'open' : 'closed');
+  fitBreakpoints();
+  (open ? $('#vpClose') : $('#vpOpen')).focus({preventScroll:true});
+}
+$('#vpPromo').onclick = e=>{ const b=e.target.closest('[data-variant]'); if(b) setPromo(b.dataset.variant); };
+$('#vpClose').onclick = ()=>setPanel(false);
+$('#vpOpen').onclick  = ()=>setPanel(true);
+setPromo(localStorage.getItem('cs-variant') || '1');
+
+renderUpdates(); renderWeek(); renderSessionUpdates(); renderJobs();
 </script>
 </body>
 </html>
